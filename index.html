@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Unified Lab — made by maple</title>
+    <link rel="stylesheet" href="https://pyscript.net/releases/2024.11.1/core.css">
+    <script type="module" src="https://pyscript.net/releases/2024.11.1/core.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg-0:#0a0e17;--bg-1:#0f1524;--bg-2:#141b2e;--rail:#1b2338;--line:#26314a;
+            --cyan:#5ee7ff;--violet:#9b7dff;--amber:#ffb454;--emerald:#53e09c;--rose:#ff8bd0;
+            --text-0:#eef2fb;--text-1:#a7b3cc;--text-2:#6b7794;
+            --q0:#5ee7ff;--q1:#ff8bd0;--q2:#53e09c;
+            --font-display:'Space Grotesk',sans-serif;--font-mono:'IBM Plex Mono',monospace;--font-body:'Inter',sans-serif;
+        }
+        *{box-sizing:border-box}html,body{margin:0;padding:0}
+        body{background:radial-gradient(1100px 600px at 12% -10%,#17223f 0%,transparent 60%),radial-gradient(900px 500px at 100% 0%,#201636 0%,transparent 55%),var(--bg-0);color:var(--text-0);font-family:var(--font-body);min-height:100vh;padding:28px 20px 60px}
+        .wrap{max-width:1200px;margin:0 auto}
+        header{margin-bottom:22px}
+        .eyebrow{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;gap:10px;margin-bottom:10px}
+        .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:pulse 2s ease-in-out infinite}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        @keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+        h1{font-family:var(--font-display);font-weight:700;font-size:clamp(24px,4vw,36px);margin:0 0 8px;letter-spacing:-.01em}
+        h1 span{color:var(--violet)}
+        header p{color:var(--text-1);font-size:14px;max-width:680px;line-height:1.6;margin:0}
+        .mode-bar{display:flex;align-items:center;gap:8px;margin-bottom:18px}
+        .mode-btn{font-family:var(--font-mono);font-size:12px;padding:7px 16px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--text-1);cursor:pointer;transition:all .2s}
+        .mode-btn.active{border-color:var(--cyan);color:var(--cyan);background:rgba(94,231,255,.08);box-shadow:0 0 12px rgba(94,231,255,.2)}
+        .mode-btn:hover:not(.active){border-color:var(--text-1);color:var(--text-0)}
+        .panel{background:linear-gradient(180deg,var(--bg-2),var(--bg-1));border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:18px}
+        .panel-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-2);display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+        .panel-title b{color:var(--text-1);font-weight:600}
+        .palette{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+        .gate-tile{font-family:var(--font-mono);color:var(--text-0);background:var(--rail);border:1px solid var(--line);border-radius:11px;padding:9px 14px;cursor:grab;user-select:none;transition:border-color .15s,transform .12s,box-shadow .15s;display:flex;flex-direction:column;align-items:center;gap:5px;width:76px}
+        .gate-tile .chip{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;background:var(--bg-0);border:1px solid var(--line)}
+        .gate-tile .tag{font-size:10px;color:var(--text-2);letter-spacing:.04em}
+        .gate-tile:hover{border-color:var(--cyan);transform:translateY(-2px);box-shadow:0 6px 16px -6px rgba(94,231,255,.35)}
+        .gate-tile.armed{border-color:var(--cyan);background:#16233b}
+        .gate-tile.h .chip{color:var(--cyan)}.gate-tile.x .chip{color:var(--amber)}.gate-tile.z .chip{color:var(--violet)}.gate-tile.cnot .chip{color:var(--rose)}
+        .sep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
+        .ghost-btn{font-family:var(--font-mono);font-size:12px;color:var(--text-1);background:transparent;border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;transition:border-color .15s,color .15s}
+        .ghost-btn:hover{border-color:var(--text-1);color:var(--text-0)}
+        .info-panel{margin-top:12px;border:1px dashed var(--line);border-radius:11px;padding:12px 15px;font-size:13px;color:var(--text-1);line-height:1.6}
+        /* Init State */
+        .init-state-panel{margin-top:14px;background:rgba(155,125,255,.05);border:1px solid rgba(155,125,255,.25);border-radius:12px;padding:14px 18px;display:flex;align-items:center;flex-wrap:wrap;gap:18px}
+        .init-state-panel .isp-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:var(--violet);text-transform:uppercase;white-space:nowrap}
+        .slider-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+        .slider-group label{font-family:var(--font-mono);font-size:12px;color:var(--text-1);white-space:nowrap}
+        .slider-group input[type=range]{width:120px;-webkit-appearance:none;height:4px;border-radius:3px;background:var(--line);outline:none}
+        .slider-group input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--violet);box-shadow:0 0 8px rgba(155,125,255,.7);cursor:pointer}
+        .slider-group .val{font-family:var(--font-mono);font-size:12px;color:var(--cyan);min-width:38px}
+        .state-formula{font-family:var(--font-mono);font-size:12px;color:var(--text-0);background:var(--bg-0);border:1px solid var(--line);border-radius:7px;padding:5px 10px}
+        /* Circuit */
+        .circuit{margin-top:18px}.circuit-scroll{overflow-x:auto;padding-bottom:6px}
+        .circuit-grid{display:grid;align-items:center;column-gap:12px;row-gap:5px;min-width:max-content}
+        .qtag{font-family:var(--font-mono);font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;grid-column:1}
+        .qtag .swatch{width:8px;height:8px;border-radius:50%}
+        .qtag.q0{color:var(--q0)}.qtag.q0 .swatch{background:var(--q0);box-shadow:0 0 6px var(--q0)}
+        .qtag.q1{color:var(--q1)}.qtag.q1 .swatch{background:var(--q1);box-shadow:0 0 6px var(--q1)}
+        .qtag.q2{color:var(--q2)}.qtag.q2 .swatch{background:var(--q2);box-shadow:0 0 6px var(--q2)}
+        .rail-line{height:2px;background:var(--line);border-radius:2px;align-self:center;z-index:0}
+        .cell{width:48px;height:48px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:14px;border:1.5px dashed var(--line);background:var(--rail);color:var(--text-2);position:relative;cursor:pointer;z-index:1;transition:border-color .15s,transform .1s}
+        .cell:hover{border-color:var(--text-1);transform:translateY(-1px)}
+        .cell.drop-hover{border-color:var(--cyan);background:#16233b}
+        .cell.filled{border-style:solid}
+        .cell.gate-h{border-color:var(--cyan);color:var(--cyan);background:rgba(94,231,255,.08);box-shadow:0 0 12px -4px rgba(94,231,255,.5)}
+        .cell.gate-x{border-color:var(--amber);color:var(--amber);background:rgba(255,180,84,.08);box-shadow:0 0 12px -4px rgba(255,180,84,.5)}
+        .cell.gate-z{border-color:var(--violet);color:var(--violet);background:rgba(155,125,255,.08);box-shadow:0 0 12px -4px rgba(155,125,255,.5)}
+        .cell.gate-cnot-ctrl{border-color:var(--rose);color:var(--rose);background:rgba(255,139,208,.08)}
+        .cell.gate-cnot-ctrl .dot{width:9px;height:9px;border-radius:50%;background:currentColor}
+        .cell.gate-cnot-tgt{border-color:var(--rose);color:var(--rose);background:rgba(255,139,208,.08);box-shadow:0 0 12px -4px rgba(255,139,208,.5)}
+        .cnot-flip-icon{position:absolute;bottom:2px;right:3px;font-size:9px;color:var(--rose);opacity:.6;transition:opacity .15s}
+        .cell:hover .cnot-flip-icon{opacity:1}
+        .cnot-wire{width:2px;height:100%;background:var(--rose);justify-self:center;opacity:.7;z-index:0}
+        .add-col-btn{width:32px;height:32px;border-radius:50%;border:1px dashed var(--line);background:transparent;color:var(--text-2);cursor:pointer;font-size:16px;transition:border-color .15s,color .15s}
+        .add-col-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+        .col-index{font-family:var(--font-mono);font-size:10px;color:var(--text-2);text-align:center}
+        /* Timeline */
+        .timeline-row{display:flex;align-items:center;gap:12px;margin-top:14px}
+        .timeline-row input[type=range]{flex:1;-webkit-appearance:none;height:4px;border-radius:3px;background:var(--line);outline:none}
+        .timeline-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px rgba(94,231,255,.7);cursor:pointer}
+        .play-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--rail);color:var(--cyan);cursor:pointer;flex:none;font-size:12px;transition:border-color .15s}
+        .play-btn:hover{border-color:var(--cyan)}
+        .step-label{font-family:var(--font-mono);font-size:12px;color:var(--text-1);min-width:200px;text-align:right}
+        /* Measurement Banner */
+        .measurement-banner{display:none;margin-top:14px;padding:12px 16px;border-radius:11px;border:1px solid rgba(255,180,84,.4);background:rgba(255,180,84,.07);animation:slideIn .3s ease}
+        .measurement-banner.visible{display:flex;align-items:flex-start;gap:12px}
+        .mb-icon{font-size:20px;flex:none}
+        .mb-body{flex:1}
+        .mb-title{font-family:var(--font-display);font-weight:600;font-size:14px;color:var(--amber);margin-bottom:3px}
+        .mb-detail{font-family:var(--font-mono);font-size:12px;color:var(--text-1);line-height:1.6}
+        .mb-result-bits{display:flex;gap:8px;margin:6px 0;align-items:center;flex-wrap:wrap}
+        .mb-bit{padding:3px 10px;border-radius:6px;font-family:var(--font-mono);font-weight:700;font-size:14px}
+        .mb-bit.zero{background:rgba(94,231,255,.15);color:var(--cyan);border:1px solid rgba(94,231,255,.3)}
+        .mb-bit.one{background:rgba(255,180,84,.2);color:var(--amber);border:1px solid rgba(255,180,84,.4)}
+        .mb-correction{margin-top:5px;font-family:var(--font-mono);font-size:12px;color:var(--emerald)}
+        /* Meas mode */
+        .meas-mode-row{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+        .meas-mode-row label{font-family:var(--font-mono);font-size:11.5px;color:var(--text-2)}
+        .meas-mode-row select{font-family:var(--font-mono);font-size:12px;background:var(--bg-0);border:1px solid var(--line);color:var(--text-0);border-radius:8px;padding:4px 8px;cursor:pointer}
+        .meas-mode-row button{font-family:var(--font-mono);font-size:12px;background:rgba(255,180,84,.12);border:1px solid rgba(255,180,84,.35);color:var(--amber);border-radius:8px;padding:5px 12px;cursor:pointer;transition:background .15s}
+        .meas-mode-row button:hover{background:rgba(255,180,84,.22)}
+        /* Presets */
+        .preset-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+        .preset-btn{font-family:var(--font-mono);font-size:12px;padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:var(--rail);color:var(--text-1);cursor:pointer;transition:all .2s}
+        .preset-btn:hover{border-color:var(--violet);color:var(--violet);background:rgba(155,125,255,.08)}
+        .preset-btn.teleport{border-color:rgba(94,231,255,.4);color:var(--cyan);background:rgba(94,231,255,.06)}
+        .preset-btn.teleport:hover{background:rgba(94,231,255,.14)}
+        /* Viz */
+        .viz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:0 2px}
+        .viz-grid{display:grid;gap:16px}
+        .viz-grid.two{grid-template-columns:1fr 1fr}
+        .viz-grid.three{grid-template-columns:1fr 1fr 1fr}
+        @media(max-width:860px){.viz-grid.three{grid-template-columns:1fr 1fr}}
+        @media(max-width:540px){.viz-grid.three,.viz-grid.two{grid-template-columns:1fr}}
+        .sphere-card{background:radial-gradient(circle at 50% 30%,#182036 0%,var(--bg-1) 70%);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+        .sphere-card canvas{width:100% !important;height:230px !important;border-radius:8px}
+        .sphere-meta{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+        .sphere-meta-header{display:flex;justify-content:space-between;align-items:center}
+        .sphere-meta .name{font-family:var(--font-display);font-weight:600;font-size:13px}
+        .sphere-meta .name.q0{color:var(--q0)}.sphere-meta .name.q1{color:var(--q1)}.sphere-meta .name.q2{color:var(--q2)}
+        .sphere-meta .rval{font-family:var(--font-mono);font-size:11px;color:var(--text-2)}
+        .state-badge{font-family:var(--font-mono);font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500;transition:all .25s ease;align-self:flex-start}
+        .state-badge.pure{background:rgba(94,231,255,.1);color:var(--cyan);border:1px solid rgba(94,231,255,.3)}
+        .state-badge.entangled{background:rgba(255,139,208,.15);color:var(--rose);border:1px solid rgba(255,139,208,.35);box-shadow:0 0 8px rgba(255,139,208,.2)}
+        .state-badge.measured{background:rgba(255,180,84,.15);color:var(--amber);border:1px solid rgba(255,180,84,.35)}
+        .vec-readout{display:flex;justify-content:center;gap:14px;font-family:var(--font-mono);font-size:11px;color:var(--text-1);margin-top:7px}
+        .vec-readout span b{color:var(--text-0)}
+        .purity-bar{height:3px;border-radius:2px;background:var(--line);margin-top:7px;overflow:hidden}
+        .purity-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--cyan));transition:width .3s ease}
+        .chart-panel{margin-top:18px}.chart-wrap{height:200px;position:relative}
+        #loading-veil{position:fixed;inset:0;background:var(--bg-0);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:999;transition:opacity .4s ease}
+        #loading-veil .spin{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--cyan);animation:spin .9s linear infinite}
+        #loading-veil p{font-family:var(--font-mono);font-size:12px;color:var(--text-1);letter-spacing:.05em}
+        footer{text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--text-2);margin-top:30px;letter-spacing:.05em}
+    </style>
+</head>
+
+<body>
+    <div id="loading-veil">
+        <div class="spin"></div>
+        <p>QUANTUM ENGINE (NumPy / Pyodide) を起動中…</p>
+    </div>
+
+    <div class="wrap">
+        <header>
+            <div class="eyebrow"><span class="dot"></span>QUANTUM UNIFIED LAB</div>
+            <h1>量子回路 <span>統合</span>可視化コンソール</h1>
+            <p>2量子ビット / 3量子ビットモードを切り替えて、量子テレポーテーション（測定・古典通信・補正）を含む量子回路をリアルタイムで可視化します。</p>
+        </header>
+
+        <div class="mode-bar">
+            <button class="mode-btn active" id="btn2q" onclick="setMode(2)">⚛️ 2量子ビット</button>
+            <button class="mode-btn" id="btn3q" onclick="setMode(3)">🔬 3量子ビット</button>
+        </div>
+
+        <section class="panel">
+            <div class="panel-title">GATE PALETTE <b id="modeLabel">2量子ビット回路 — ドラッグ or タップで配置</b></div>
+            <div class="palette">
+                <div class="gate-tile h" draggable="true" data-gate="H" ondragstart="onTileDragStart(event,'H')" onclick="armGate('H')"><span class="chip">H</span><span class="tag">Hadamard</span></div>
+                <div class="gate-tile x" draggable="true" data-gate="X" ondragstart="onTileDragStart(event,'X')" onclick="armGate('X')"><span class="chip">X</span><span class="tag">Pauli-X</span></div>
+                <div class="gate-tile z" draggable="true" data-gate="Z" ondragstart="onTileDragStart(event,'Z')" onclick="armGate('Z')"><span class="chip">Z</span><span class="tag">Pauli-Z</span></div>
+                <div class="gate-tile cnot" draggable="true" data-gate="CNOT" ondragstart="onTileDragStart(event,'CNOT')" onclick="armGate('CNOT')"><span class="chip">⊕</span><span class="tag">CNOT</span></div>
+                <div class="sep"></div>
+                <button class="ghost-btn" onclick="undoGate()">1つ戻す</button>
+                <button class="ghost-btn" onclick="resetCircuit()">リセット</button>
+            </div>
+
+            <div class="init-state-panel">
+                <span class="isp-title">🎯 Q0 初期状態</span>
+                <div class="slider-group">
+                    <label>θ:</label>
+                    <input type="range" id="sliderTheta" min="0" max="314" value="0" step="1" oninput="updateInitState()">
+                    <span class="val" id="valTheta">0°</span>
+                </div>
+                <div class="slider-group">
+                    <label>φ:</label>
+                    <input type="range" id="sliderPhi" min="0" max="628" value="0" step="1" oninput="updateInitState()">
+                    <span class="val" id="valPhi">0°</span>
+                </div>
+                <div class="state-formula" id="stateFormula">|ψ⟩ = |0⟩</div>
+            </div>
+
+            <div class="info-panel" id="infoPanel">
+                プリセットを押すか、ゲートを回路マスにドラッグ＆ドロップしてください。Q0 初期状態スライダー（θ/φ）で送信したい量子状態を設定できます。
+            </div>
+
+            <div class="preset-row">
+                <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2);align-self:center">プリセット:</span>
+                <button class="preset-btn teleport" onclick="loadTeleportPreset()">🚀 量子テレポーテーション（測定あり）</button>
+                <button class="preset-btn" onclick="loadPreset('bell')">⚛️ ベル状態</button>
+                <button class="preset-btn" id="ghzBtn" onclick="loadPreset('ghz')" style="display:none">🌀 GHZ状態</button>
+            </div>
+
+            <div class="meas-mode-row" id="measModeRow" style="display:none">
+                <label>測定モード:</label>
+                <select id="measMode">
+                    <option value="random">🎲 ランダム（確率的）</option>
+                    <option value="00">Manual: m0=0, m1=0</option>
+                    <option value="01">Manual: m0=0, m1=1</option>
+                    <option value="10">Manual: m0=1, m1=0</option>
+                    <option value="11">Manual: m0=1, m1=1</option>
+                </select>
+                <button onclick="rerunTeleport()">▶ 再実行</button>
+            </div>
+
+            <div class="circuit">
+                <div class="circuit-scroll">
+                    <div class="circuit-grid" id="circuitGrid"></div>
+                </div>
+            </div>
+
+            <div class="timeline-row">
+                <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+                <input type="range" id="timeline" min="0" max="0" value="0" step="1" oninput="onSlider()">
+                <div class="step-label" id="stepLabel">初期状態</div>
+            </div>
+
+            <div class="measurement-banner" id="measBanner">
+                <div class="mb-icon">📏</div>
+                <div class="mb-body">
+                    <div class="mb-title" id="mbTitle">ベル測定結果</div>
+                    <div class="mb-detail">
+                        <div class="mb-result-bits" id="mbBits"></div>
+                        <div class="mb-correction" id="mbCorrection"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="viz-header">
+            <div class="panel-title" style="margin-bottom:0">BLOCH SPHERES <b id="blochLabel">各量子ビットの状態ベクトル</b></div>
+            <button class="ghost-btn" id="autoRotateBtn" onclick="toggleAutoRotate()" style="padding:4px 10px;font-size:11px">🔄 自動回転: ON</button>
+        </div>
+        <section class="viz-grid two" id="vizGrid">
+            <div class="sphere-card" id="card0">
+                <div class="sphere-meta">
+                    <div class="sphere-meta-header"><span class="name q0" id="qname0">Qubit 0</span><span class="rval" id="rval0">r = 1.000</span></div>
+                    <span class="state-badge pure" id="badge0">純粋状態（分離可能）</span>
+                </div>
+                <canvas id="canvas0"></canvas>
+                <div class="vec-readout"><span>x <b id="x0">0.000</b></span><span>y <b id="y0">0.000</b></span><span>z <b id="z0">1.000</b></span></div>
+                <div class="purity-bar"><i id="pbar0" style="width:100%"></i></div>
+            </div>
+            <div class="sphere-card" id="card1">
+                <div class="sphere-meta">
+                    <div class="sphere-meta-header"><span class="name q1" id="qname1">Qubit 1</span><span class="rval" id="rval1">r = 1.000</span></div>
+                    <span class="state-badge pure" id="badge1">純粋状態（分離可能）</span>
+                </div>
+                <canvas id="canvas1"></canvas>
+                <div class="vec-readout"><span>x <b id="x1">0.000</b></span><span>y <b id="y1">0.000</b></span><span>z <b id="z1">1.000</b></span></div>
+                <div class="purity-bar"><i id="pbar1" style="width:100%"></i></div>
+            </div>
+            <div class="sphere-card" id="card2" style="display:none">
+                <div class="sphere-meta">
+                    <div class="sphere-meta-header"><span class="name q2" id="qname2">Qubit 2 (Bob受信)</span><span class="rval" id="rval2">r = 1.000</span></div>
+                    <span class="state-badge pure" id="badge2">純粋状態（分離可能）</span>
+                </div>
+                <canvas id="canvas2"></canvas>
+                <div class="vec-readout"><span>x <b id="x2">0.000</b></span><span>y <b id="y2">0.000</b></span><span>z <b id="z2">1.000</b></span></div>
+                <div class="purity-bar"><i id="pbar2" style="width:100%"></i></div>
+            </div>
+        </section>
+
+        <section class="panel chart-panel">
+            <div class="panel-title">MEASUREMENT PROBABILITIES <b id="chartTitle">|00⟩ |01⟩ |10⟩ |11⟩ の観測確率</b></div>
+            <div class="chart-wrap"><canvas id="probChart"></canvas></div>
+        </section>
+
+        <footer>ρ=|ψ⟩⟨ψ| · Tr_B(ρ)/Tr_A(ρ) · x,y,z=Tr(ρσ) · テレポーテーション: ベル測定+古典通信+条件付き補正 — NumPy/Pyodide | made by maple</footer>
+    </div>
+
+    <py-config>
+        packages = ["numpy"]
+    </py-config>
+
+    <script type="py">
+import numpy as np
+import json
+import js
+
+I2 = np.eye(2, dtype=complex)
+Hm = (1/np.sqrt(2)) * np.array([[1,1],[1,-1]], dtype=complex)
+Xm = np.array([[0,1],[1,0]], dtype=complex)
+Ym = np.array([[0,-1j],[1j,0]], dtype=complex)
+Zm = np.array([[1,0],[0,-1]], dtype=complex)
+P0 = np.array([[1,0],[0,0]], dtype=complex)
+P1 = np.array([[0,0],[0,1]], dtype=complex)
+
+def cnot_matrix_2q(control, target):
+    if control == 0:
+        return np.kron(P0, I2) + np.kron(P1, Xm)
+    else:
+        return np.kron(I2, P0) + np.kron(Xm, P1)
+
+def partial_trace_B(rho):
+    return np.einsum('abcb->ac', rho.reshape(2,2,2,2))
+
+def partial_trace_A(rho):
+    return np.einsum('abad->bd', rho.reshape(2,2,2,2))
+
+def cnot_3qubit(control, target):
+    other = [q for q in [0,1,2] if q != control and q != target][0]
+    def make_op(oc, ot):
+        ops = [None,None,None]; ops[control]=oc; ops[target]=ot; ops[other]=I2
+        return np.kron(np.kron(ops[0],ops[1]),ops[2])
+    return make_op(P0,I2) + make_op(P1,Xm)
+
+def single_3qubit(gate, target):
+    ops = [I2,I2,I2]; ops[target]=gate
+    return np.kron(np.kron(ops[0],ops[1]),ops[2])
+
+def get_reduced_rho(rho, q):
+    r6 = rho.reshape(2,2,2,2,2,2)
+    if q==0: return np.einsum('ijkajk->ia', r6)
+    if q==1: return np.einsum('ijkibk->jb', r6)
+    return np.einsum('ijkijc->kc', r6)
+
+def bloch_vector(rho2):
+    x=float(np.real(np.trace(rho2@Xm))); y=float(np.real(np.trace(rho2@Ym))); z=float(np.real(np.trace(rho2@Zm)))
+    r=min(float(np.sqrt(x*x+y*y+z*z)),1.0)
+    return {"x":round(x,6),"y":round(y,6),"z":round(z,6),"r":round(r,6)}
+
+def make_step_2q(idx, psi, label, meas=None):
+    rho=np.outer(psi,np.conj(psi)); probs=np.clip(np.real(np.diag(rho)),0,1)
+    s={"step":idx,"label":label,"q0":bloch_vector(partial_trace_B(rho)),"q1":bloch_vector(partial_trace_A(rho)),
+       "probabilities":{"00":round(float(probs[0]),6),"01":round(float(probs[1]),6),"10":round(float(probs[2]),6),"11":round(float(probs[3]),6)}}
+    if meas: s["measurement"]=meas
+    return s
+
+def make_step_3q(idx, psi, label, meas=None):
+    rho=np.outer(psi,np.conj(psi)); probs=np.clip(np.real(np.diag(rho)),0,1)
+    lbs=["000","001","010","011","100","101","110","111"]
+    s={"step":idx,"label":label,"q0":bloch_vector(get_reduced_rho(rho,0)),"q1":bloch_vector(get_reduced_rho(rho,1)),"q2":bloch_vector(get_reduced_rho(rho,2)),
+       "probabilities":{lbs[i]:round(float(probs[i]),6) for i in range(8)}}
+    if meas: s["measurement"]=meas
+    return s
+
+def get_gate_type(col, key):
+    if not col or not isinstance(col,dict): return None
+    val=col.get(key)
+    if isinstance(val,dict): return val.get('type')
+    return None
+
+def get_gate_matrix(t):
+    if t=='H': return Hm
+    if t=='X': return Xm
+    if t=='Z': return Zm
+    return I2
+
+def make_init_2q(theta, phi):
+    c=np.cos(theta/2); s=np.sin(theta/2)*np.exp(1j*phi)
+    return np.array([c,0,s,0], dtype=complex)
+
+def make_init_3q(theta, phi):
+    c=np.cos(theta/2); s=np.sin(theta/2)*np.exp(1j*phi)
+    return np.array([c,0,0,0,s,0,0,0], dtype=complex)
+
+def compute_circuit_2q(cols_js, theta_rad, phi_rad):
+    try: cols=cols_js.to_py()
+    except: cols=cols_js
+    psi=make_init_2q(float(theta_rad),float(phi_rad))
+    lbl0="初期状態 |00⟩" if float(theta_rad)==0 else "初期状態 |ψ,0⟩"
+    steps=[make_step_2q(0,psi,lbl0)]
+    for col in cols:
+        if not col or not isinstance(col,dict): continue
+        cnot=col.get('cnot'); q0t=get_gate_type(col,'q0'); q1t=get_gate_type(col,'q1')
+        if not cnot and not q0t and not q1t: continue
+        if cnot and isinstance(cnot,dict):
+            mat=cnot_matrix_2q(int(cnot.get('control',0)),int(cnot.get('target',1)))
+            lbl=f"CNOT Q{cnot.get('control')}→Q{cnot.get('target')}"
+        else:
+            mat=np.kron(get_gate_matrix(q0t),get_gate_matrix(q1t))
+            lbl=", ".join(filter(None,[f"Q0:{q0t}" if q0t else None,f"Q1:{q1t}" if q1t else None]))
+        psi=mat@psi; steps.append(make_step_2q(len(steps),psi,lbl or "ゲート適用"))
+    return json.dumps(steps)
+
+def compute_circuit_3q(cols_js, theta_rad, phi_rad):
+    try: cols=cols_js.to_py()
+    except: cols=cols_js
+    psi=make_init_3q(float(theta_rad),float(phi_rad))
+    lbl0="初期状態 |000⟩" if float(theta_rad)==0 else "初期状態 |ψ,0,0⟩"
+    steps=[make_step_3q(0,psi,lbl0)]
+    for col in cols:
+        if not col or not isinstance(col,dict): continue
+        cnot=col.get('cnot'); q0t=get_gate_type(col,'q0'); q1t=get_gate_type(col,'q1'); q2t=get_gate_type(col,'q2')
+        if not cnot and not q0t and not q1t and not q2t: continue
+        if cnot and isinstance(cnot,dict):
+            ctrl=int(cnot.get('control',0)); tgt=int(cnot.get('target',1))
+            mat=cnot_3qubit(ctrl,tgt); lbl=f"CNOT Q{ctrl}→Q{tgt}"
+        else:
+            mat=np.kron(np.kron(get_gate_matrix(q0t),get_gate_matrix(q1t)),get_gate_matrix(q2t))
+            lbl=", ".join(filter(None,[f"Q0:{q0t}" if q0t else None,f"Q1:{q1t}" if q1t else None,f"Q2:{q2t}" if q2t else None]))
+        psi=mat@psi; steps.append(make_step_3q(len(steps),psi,lbl or "ゲート適用"))
+    return json.dumps(steps)
+
+def teleport_simulate(theta, phi, meas_mode="random"):
+    theta=float(theta); phi=float(phi)
+    psi=np.array([1,0,0,0,0,0,0,0],dtype=complex)
+    steps=[make_step_3q(0,psi,"初期状態 |000⟩")]
+
+    c=np.cos(theta/2); s=np.sin(theta/2)*np.exp(1j*phi)
+    psi=np.array([c,0,0,0,s,0,0,0],dtype=complex)
+    tdeg=round(theta*180/np.pi); pdeg=round(phi*180/np.pi)
+    steps.append(make_step_3q(len(steps),psi,f"Q0を |ψ⟩ に初期化 (θ={tdeg}°, φ={pdeg}°)"))
+
+    psi=single_3qubit(Hm,1)@psi
+    steps.append(make_step_3q(len(steps),psi,"ベル対生成: H on Q1"))
+
+    psi=cnot_3qubit(1,2)@psi
+    steps.append(make_step_3q(len(steps),psi,"ベル対生成: CNOT Q1→Q2"))
+
+    psi=cnot_3qubit(0,1)@psi
+    steps.append(make_step_3q(len(steps),psi,"ベル測定: CNOT Q0→Q1"))
+
+    psi=single_3qubit(Hm,0)@psi
+    steps.append(make_step_3q(len(steps),psi,"ベル測定: H on Q0"))
+
+    probs_full=np.clip(np.real(np.abs(psi)**2),0,1)
+    pair_probs=np.zeros(4)
+    for i in range(8):
+        pair_probs[((i>>2)&1)*2+((i>>1)&1)] += probs_full[i]
+    total=pair_probs.sum()
+    if total>0: pair_probs/=total
+
+    if meas_mode=="random":
+        outcome=int(np.random.choice(4,p=pair_probs))
+    else:
+        outcome=int(meas_mode[0])*2+int(meas_mode[1])
+
+    m0=(outcome>>1)&1; m1=outcome&1
+
+    proj=np.zeros(8,dtype=complex)
+    for i in range(8):
+        if ((i>>2)&1)==m0 and ((i>>1)&1)==m1: proj[i]=psi[i]
+    norm=np.sqrt(np.sum(np.abs(proj)**2))
+    psi_c=proj/norm if norm>1e-10 else proj
+
+    meas_info={"m0":m0,"m1":m1,"prob":round(float(pair_probs[outcome]),4)}
+    steps.append(make_step_3q(len(steps),psi_c,f"📏 ベル測定: m0={m0}, m1={m1}",meas_info))
+
+    psi_c=single_3qubit(Xm,2)@psi_c if m1==1 else psi_c
+    steps.append(make_step_3q(len(steps),psi_c,f"📡 古典通信+補正: {'X on Q2' if m1==1 else '補正なし'} (m1={m1})",meas_info))
+
+    psi_c=single_3qubit(Zm,2)@psi_c if m0==1 else psi_c
+    steps.append(make_step_3q(len(steps),psi_c,f"✅ テレポーテーション完了: {'Z on Q2' if m0==1 else '補正なし'} (m0={m0})",meas_info))
+
+    return json.dumps(steps)
+
+js.computeCircuit2Q = compute_circuit_2q
+js.computeCircuit3Q = compute_circuit_3q
+js.teleportSimulate = teleport_simulate
+js.document.dispatchEvent(js.Event.new("pyready"))
+    </script>
+
+    <script>
+        let currentMode = 2, grid = [], steps = [], engineReady = false;
+        let playTimer = null, armedGate = null, isTeleportMode = false;
+        const MIN_COLS = 6, MAX_COLS = 16;
+
+        resetGrid(); renderGrid();
+
+        document.addEventListener('pyready', () => {
+            engineReady = true;
+            document.getElementById('loading-veil').style.opacity = '0';
+            setTimeout(() => document.getElementById('loading-veil').style.display = 'none', 400);
+            recompute(false);
+        });
+
+        function setMode(n) {
+            currentMode = n; isTeleportMode = false;
+            document.getElementById('btn2q').classList.toggle('active', n===2);
+            document.getElementById('btn3q').classList.toggle('active', n===3);
+            document.getElementById('modeLabel').textContent = n===2 ? '2量子ビット回路 — ドラッグ or タップで配置' : '3量子ビット回路 — ドラッグ or タップで配置';
+            document.getElementById('card2').style.display = n===3 ? '' : 'none';
+            document.getElementById('vizGrid').className = 'viz-grid ' + (n===2 ? 'two' : 'three');
+            document.getElementById('ghzBtn').style.display = n===3 ? '' : 'none';
+            document.getElementById('blochLabel').textContent = n===2 ? '各量子ビットの状態ベクトル' : 'Q0 (Alice送信), Q1 (媒介), Q2 (Bob受信)';
+            document.getElementById('qname0').textContent = n===3 ? 'Qubit 0 (Alice送信)' : 'Qubit 0';
+            document.getElementById('qname1').textContent = n===3 ? 'Qubit 1 (もつれ媒介)' : 'Qubit 1';
+            document.getElementById('measModeRow').style.display = 'none';
+            document.getElementById('measBanner').classList.remove('visible');
+            document.getElementById('chartTitle').textContent = n===2 ? '|00⟩ |01⟩ |10⟩ |11⟩ の観測確率' : '|000⟩ 〜 |111⟩ 観測確率分布';
+            if (probChart) {
+                probChart.data.labels = n===2 ? ['|00⟩','|01⟩','|10⟩','|11⟩'] : ['|000⟩','|001⟩','|010⟩','|011⟩','|100⟩','|101⟩','|110⟩','|111⟩'];
+                probChart.data.datasets[0].data = n===2 ? [1,0,0,0] : [1,0,0,0,0,0,0,0];
+                probChart.data.datasets[0].backgroundColor = n===2 ? ['#5ee7ff','#9b7dff','#ffb454','#ff8bd0'] : ['#5ee7ff','#9b7dff','#ffb454','#ff8bd0','#53e09c','#a78bfa','#fb923c','#38bdf8'];
+                probChart.update();
+            }
+            resetGrid(); renderGrid(); recompute(false);
+        }
+
+        function resetGrid() {
+            const e = () => currentMode===2 ? {q0:null,q1:null,cnot:null} : {q0:null,q1:null,q2:null,cnot:null};
+            grid = Array.from({length:MIN_COLS}, e);
+        }
+
+        function getTheta() { return parseInt(document.getElementById('sliderTheta').value,10)/100; }
+        function getPhi()   { return parseInt(document.getElementById('sliderPhi').value,10)/100; }
+
+        function updateInitState() {
+            const theta=getTheta(), phi=getPhi();
+            document.getElementById('valTheta').textContent = (theta*180/Math.PI).toFixed(0)+'°';
+            document.getElementById('valPhi').textContent   = (phi*180/Math.PI).toFixed(0)+'°';
+            const c=Math.cos(theta/2).toFixed(3), s=Math.sin(theta/2).toFixed(3);
+            const pdeg=(phi*180/Math.PI).toFixed(0);
+            document.getElementById('stateFormula').textContent = phi===0
+                ? `|ψ⟩ = ${c}|0⟩ + ${s}|1⟩`
+                : `|ψ⟩ = ${c}|0⟩ + e^{i${pdeg}°}·${s}|1⟩`;
+            if (!isTeleportMode) recompute(true);
+        }
+
+        function armGate(type) {
+            armedGate = (armedGate===type) ? null : type;
+            document.querySelectorAll('.gate-tile').forEach(el => el.classList.toggle('armed', el.dataset.gate===armedGate));
+        }
+        function onTileDragStart(ev, type) { ev.dataTransfer.setData('text/plain', type); ev.dataTransfer.effectAllowed='copy'; }
+
+        function placeGate(col, row, type) {
+            if (!grid[col]) return;
+            isTeleportMode=false; document.getElementById('measModeRow').style.display='none';
+            if (type==='CNOT') {
+                if (currentMode===2) { grid[col].q0=null; grid[col].q1=null; grid[col].cnot=row===0?{control:0,target:1}:{control:1,target:0}; }
+                else { const t=(row+1)%3; grid[col].q0=null; grid[col].q1=null; grid[col].q2=null; grid[col].cnot={control:row,target:t}; }
+            } else {
+                grid[col].cnot=null;
+                const keys=currentMode===2?['q0','q1']:['q0','q1','q2'];
+                grid[col][keys[row]]={type};
+            }
+            renderGrid(); recompute(true);
+        }
+
+        function clearCol(col) {
+            grid[col]=currentMode===2?{q0:null,q1:null,cnot:null}:{q0:null,q1:null,q2:null,cnot:null};
+            renderGrid(); recompute(true);
+        }
+        function flipCnot(col) {
+            if (!grid[col]||!grid[col].cnot) return;
+            const c=grid[col].cnot; grid[col].cnot={control:c.target,target:c.control};
+            renderGrid(); recompute(true);
+        }
+        function onCellClick(col, row) {
+            const g=grid[col];
+            if (g.cnot) { armedGate?placeGate(col,row,armedGate):flipCnot(col); return; }
+            const keys=currentMode===2?['q0','q1']:['q0','q1','q2'];
+            if (g[keys[row]]) { armedGate?placeGate(col,row,armedGate):clearCol(col); return; }
+            if (armedGate) placeGate(col,row,armedGate);
+        }
+        function addColumn() {
+            if (grid.length>=MAX_COLS) return;
+            grid.push(currentMode===2?{q0:null,q1:null,cnot:null}:{q0:null,q1:null,q2:null,cnot:null});
+            renderGrid();
+        }
+        function undoGate() {
+            const keys=currentMode===2?['q0','q1','cnot']:['q0','q1','q2','cnot'];
+            for (let c=grid.length-1;c>=0;c--) {
+                if (keys.some(k=>grid[c][k])) { grid[c]=currentMode===2?{q0:null,q1:null,cnot:null}:{q0:null,q1:null,q2:null,cnot:null}; break; }
+            }
+            renderGrid(); recompute(true);
+        }
+        function resetCircuit() {
+            isTeleportMode=false;
+            document.getElementById('measModeRow').style.display='none';
+            document.getElementById('measBanner').classList.remove('visible');
+            resetGrid(); renderGrid(); recompute(true);
+        }
+
+        function recompute(jumpToEnd) {
+            if (!engineReady) return;
+            const theta=getTheta(), phi=getPhi();
+            const raw = currentMode===2 ? window.computeCircuit2Q(grid,theta,phi) : window.computeCircuit3Q(grid,theta,phi);
+            steps=JSON.parse(raw); _applySteps(jumpToEnd);
+        }
+        window.recompute = recompute;
+
+        function _applySteps(jumpToEnd) {
+            const tl=document.getElementById('timeline'), max=steps.length-1;
+            tl.max=max;
+            const v=jumpToEnd?max:Math.min(parseInt(tl.value,10)||0,max);
+            tl.value=v; applyStep(v,true);
+        }
+
+        window._pendingBloch = null;
+        function applyStep(idx, snap) {
+            if (!steps[idx]) return;
+            const s=steps[idx];
+            document.getElementById('stepLabel').textContent=`Step ${idx} — ${s.label||''}`;
+
+            const banner=document.getElementById('measBanner');
+            if (s.measurement) {
+                const m=s.measurement;
+                banner.classList.add('visible');
+                document.getElementById('mbTitle').textContent=`📏 ベル測定結果（確率: ${(m.prob*100).toFixed(1)}%）`;
+                document.getElementById('mbBits').innerHTML=
+                    `<span>m0(Q0)=</span><span class="mb-bit ${m.m0===0?'zero':'one'}">${m.m0}</span>
+                     <span>m1(Q1)=</span><span class="mb-bit ${m.m1===0?'zero':'one'}">${m.m1}</span>`;
+                const corrections=[];
+                if (m.m1===1) corrections.push('X on Q2');
+                if (m.m0===1) corrections.push('Z on Q2');
+                document.getElementById('mbCorrection').textContent=
+                    corrections.length ? '📡 Bobへの補正: '+corrections.join(', ') : '📡 Bobへの補正: なし（恒等ゲート）';
+            } else if (!isTeleportMode || idx < 1) {
+                banner.classList.remove('visible');
+            }
+
+            if (typeof window.setTarget==='function') {
+                window.setTarget(0,s.q0,snap); window.setTarget(1,s.q1,snap);
+                if (currentMode===3&&s.q2) window.setTarget(2,s.q2,snap);
+            } else {
+                window._pendingBloch={q0:s.q0,q1:s.q1,q2:s.q2||null,snap};
+            }
+            updateChart(s.probabilities);
+        }
+
+        function onSlider() { const v=parseInt(document.getElementById('timeline').value,10); applyStep(v,false); }
+        function togglePlay() {
+            const btn=document.getElementById('playBtn');
+            if (playTimer){clearInterval(playTimer);playTimer=null;btn.textContent='▶';return;}
+            btn.textContent='⏸';
+            const tl=document.getElementById('timeline');
+            if (parseInt(tl.value,10)>=steps.length-1){tl.value=0;onSlider();}
+            playTimer=setInterval(()=>{
+                let v=parseInt(tl.value,10);
+                if(v>=steps.length-1){clearInterval(playTimer);playTimer=null;btn.textContent='▶';return;}
+                tl.value=v+1;onSlider();
+            },900);
+        }
+
+        const PRESETS = {
+            bell2:[{q0:{type:'H'},q1:null,cnot:null},{q0:null,q1:null,cnot:{control:0,target:1}},...Array(4).fill(null).map(()=>({q0:null,q1:null,cnot:null}))],
+            bell3:[{q0:{type:'H'},q1:null,q2:null,cnot:null},{q0:null,q1:null,q2:null,cnot:{control:0,target:1}},...Array(5).fill(null).map(()=>({q0:null,q1:null,q2:null,cnot:null}))],
+            ghz:[{q0:{type:'H'},q1:null,q2:null,cnot:null},{q0:null,q1:null,q2:null,cnot:{control:0,target:1}},{q0:null,q1:null,q2:null,cnot:{control:1,target:2}},...Array(4).fill(null).map(()=>({q0:null,q1:null,q2:null,cnot:null}))],
+            teleport:[
+                {q0:null, q1:{type:'H'}, q2:null, cnot:null},                      // 1. ベル対生成 H on Q1
+                {q0:null, q1:null, q2:null, cnot:{control:1,target:2}},           // 2. ベル対生成 CNOT Q1->Q2
+                {q0:null, q1:null, q2:null, cnot:{control:0,target:1}},           // 3. ベル測定 CNOT Q0->Q1
+                {q0:{type:'H'}, q1:null, q2:null, cnot:null},                     // 4. ベル測定 H on Q0
+                {q0:{type:'M'}, q1:{type:'M'}, q2:null, cnot:null},               // 5. ベル測定 (m0, m1)
+                {q0:null, q1:null, q2:{type:'X'}, cnot:null},                      // 6. Bob補正 (X if m1=1)
+                {q0:null, q1:null, q2:{type:'Z'}, cnot:null}                       // 7. Bob補正 (Z if m0=1)
+            ]
+        };
+        function loadPreset(name) {
+            isTeleportMode=false; document.getElementById('measModeRow').style.display='none'; document.getElementById('measBanner').classList.remove('visible');
+            if (name==='bell') grid=JSON.parse(JSON.stringify(currentMode===2?PRESETS.bell2:PRESETS.bell3));
+            else if (name==='ghz') { if(currentMode!==3)setMode(3); grid=JSON.parse(JSON.stringify(PRESETS.ghz)); }
+            renderGrid(); recompute(true);
+        }
+        function loadTeleportPreset() {
+            if (currentMode!==3) setMode(3);
+            isTeleportMode=true;
+            grid = JSON.parse(JSON.stringify(PRESETS.teleport));
+            renderGrid();
+            document.getElementById('measModeRow').style.display='flex';
+            document.getElementById('infoPanel').textContent='🚀 量子テレポーテーション: Q0(Alice)の状態をQ2(Bob)へ転送します。下の回路マスにベル対生成、ベル測定、Bobの補正ゲート(X/Z)が自動セットされました。';
+            rerunTeleport();
+        }
+        function rerunTeleport() {
+            if (!engineReady) return;
+            const theta=getTheta(),phi=getPhi(),mode=document.getElementById('measMode').value;
+            const raw=window.teleportSimulate(theta,phi,mode);
+            steps=JSON.parse(raw); _applySteps(true);
+        }
+        window.rerunTeleport=rerunTeleport;
+
+        function renderGrid() {
+            const wrap=document.getElementById('circuitGrid'); wrap.innerHTML='';
+            const cols=grid.length, nRows=currentMode===2?2:3;
+            wrap.style.gridTemplateColumns=`68px repeat(${cols},48px) 38px`;
+            wrap.style.gridTemplateRows=Array(nRows).fill('48px').join(' ')+' 16px';
+            const names=currentMode===2?['Q0','Q1']:['Q0','Q1','Q2'];
+            ['q0','q1','q2'].slice(0,nRows).forEach((cls,i)=>{
+                const tag=document.createElement('div'); tag.className=`qtag ${cls}`; tag.style.gridRow=String(i+1);
+                tag.innerHTML=`<span class="swatch"></span>${names[i]}`; wrap.appendChild(tag);
+                const rail=document.createElement('div'); rail.className='rail-line'; rail.style.gridRow=String(i+1); rail.style.gridColumn=`2/${cols+2}`; wrap.appendChild(rail);
+            });
+            for(let c=0;c<cols;c++){
+                const g=grid[c];
+                if(g.cnot){const w=document.createElement('div');w.className='cnot-wire';w.style.gridColumn=String(c+2);const rMin=Math.min(g.cnot.control,g.cnot.target)+1,rMax=Math.max(g.cnot.control,g.cnot.target)+1;w.style.gridRow=`${rMin}/${rMax+1}`;wrap.appendChild(w);}
+                for(let r=0;r<nRows;r++) wrap.appendChild(makeCell(c,r));
+                const idx=document.createElement('div');idx.className='col-index';idx.style.gridColumn=String(c+2);idx.style.gridRow=String(nRows+1);idx.textContent=c+1;wrap.appendChild(idx);
+            }
+            const add=document.createElement('button');add.className='add-col-btn';add.textContent='+';add.style.gridColumn=String(cols+2);add.style.gridRow=`1/${nRows+1}`;add.disabled=cols>=MAX_COLS;add.addEventListener('click',addColumn);wrap.appendChild(add);
+        }
+
+        function makeCell(col, row) {
+            const cell=document.createElement('div');cell.className='cell';cell.style.gridColumn=String(col+2);cell.style.gridRow=String(row+1);
+            cell.addEventListener('dragover',ev=>ev.preventDefault());
+            cell.addEventListener('drop',ev=>{ev.preventDefault();const t=ev.dataTransfer.getData('text/plain');if(t)placeGate(col,row,t);});
+            cell.addEventListener('click',()=>onCellClick(col,row));
+            const g=grid[col];
+            if(g.cnot){
+                cell.classList.add('filled');
+                if(g.cnot.control===row){cell.classList.add('gate-cnot-ctrl');cell.innerHTML='<span class="dot"></span><span class="cnot-flip-icon">⇅</span>';}
+                else if(g.cnot.target===row){cell.classList.add('gate-cnot-tgt');cell.innerHTML='<span>⊕</span><span class="cnot-flip-icon">⇅</span>';}
+            } else {
+                const single=g[['q0','q1','q2'][row]];
+                if(single){
+                    const gc={H:'gate-h',X:'gate-x',Z:'gate-z',M:'gate-x'}[single.type]||'gate-h';
+                    cell.classList.add('filled',gc);
+                    cell.textContent=single.type==='M'?'📏M':single.type;
+                }
+            }
+            return cell;
+        }
+    </script>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        function buildScene(canvas, arrowColor) {
+            const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(42,1,0.1,100);
+            camera.position.set(2.1,1.6,2.4);
+            const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+            function resize(){const w=canvas.clientWidth||230,h=canvas.clientHeight||230;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+            const ctrl=new OrbitControls(camera,renderer.domElement);
+            ctrl.enableDamping=true;ctrl.dampingFactor=0.08;ctrl.autoRotate=true;ctrl.autoRotateSpeed=0.6;ctrl.enablePan=false;
+            scene.add(new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshBasicMaterial({color:0x2c3a5c,wireframe:true,transparent:true,opacity:0.35})));
+            scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.985,24,16),new THREE.MeshBasicMaterial({color:0x0f1524,transparent:true,opacity:0.45})));
+            function axisLine(d,c){return new THREE.Line(new THREE.BufferGeometry().setFromPoints([d.clone().multiplyScalar(-1.35),d.clone().multiplyScalar(1.35)]),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:0.5}));}
+            scene.add(axisLine(new THREE.Vector3(1,0,0),0xff6b6b));scene.add(axisLine(new THREE.Vector3(0,1,0),0x63d67e));scene.add(axisLine(new THREE.Vector3(0,0,1),0x5ea6ff));
+            const group=new THREE.Group();
+            const sMat=new THREE.MeshBasicMaterial({color:arrowColor}),hMat=new THREE.MeshBasicMaterial({color:arrowColor});
+            const shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,1,10),sMat);
+            const head=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.14,12),hMat);
+            shaft.position.y=0.5;group.add(shaft);group.add(head);scene.add(group);
+            scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.035,10,10),new THREE.MeshBasicMaterial({color:0x8fa2c9})));
+            scene.add(new THREE.AmbientLight(0xffffff,1));
+            let cur={x:0,y:0,z:1,r:1},tgt={x:0,y:0,z:1,r:1};
+            function applyVec(v){
+                const len=Math.max(v.r,0.0001),d3=new THREE.Vector3(v.x,v.z,v.y);
+                const norm=d3.length()>1e-4?d3.clone().normalize():new THREE.Vector3(0,1,0);
+                group.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),norm);
+                const sl=Math.max(len-0.14,0.001);shaft.scale.set(1,sl,1);shaft.position.y=sl/2;head.position.y=sl+0.07;
+                const mix=1-v.r,col=new THREE.Color(arrowColor).lerp(new THREE.Color(0x53607e),mix*0.75);
+                sMat.color.copy(col);hMat.color.copy(col);head.visible=len>0.05;
+            }
+            applyVec(cur);
+            function animate(){requestAnimationFrame(animate);cur.x+=(tgt.x-cur.x)*.12;cur.y+=(tgt.y-cur.y)*.12;cur.z+=(tgt.z-cur.z)*.12;cur.r+=(tgt.r-cur.r)*.12;applyVec(cur);ctrl.update();resize();renderer.render(scene,camera);}
+            animate();
+            return {setTarget(v,s){tgt=v;if(s)cur={...v};},setAutoRotate(e){ctrl.autoRotate=e;}};
+        }
+
+        const scenes=[
+            buildScene(document.getElementById('canvas0'),0x5ee7ff),
+            buildScene(document.getElementById('canvas1'),0xff8bd0),
+            buildScene(document.getElementById('canvas2'),0x53e09c),
+        ];
+
+        let arOn=true;
+        window.toggleAutoRotate=function(){arOn=!arOn;scenes.forEach(s=>s.setAutoRotate(arOn));const b=document.getElementById('autoRotateBtn');if(b)b.innerHTML=arOn?'🔄 自動回転: ON':'⏸️ 自動回転: OFF';};
+
+        window.setTarget=function(qi,vec,snap){
+            if(!vec)return;
+            if(scenes[qi])scenes[qi].setTarget(vec,snap);
+            const g=id=>document.getElementById(id);
+            if(g(`x${qi}`))g(`x${qi}`).textContent=vec.x.toFixed(3);
+            if(g(`y${qi}`))g(`y${qi}`).textContent=vec.y.toFixed(3);
+            if(g(`z${qi}`))g(`z${qi}`).textContent=vec.z.toFixed(3);
+            if(g(`rval${qi}`))g(`rval${qi}`).textContent='r = '+vec.r.toFixed(3);
+            const pb=g(`pbar${qi}`);if(pb)pb.style.width=(vec.r*100).toFixed(1)+'%';
+            const badge=g(`badge${qi}`);
+            if(badge){
+                if(vec.r>=0.99){badge.textContent='純粋状態（分離可能）';badge.className='state-badge pure';}
+                else if(vec.r<0.05){badge.textContent='完全混合（測定済み）';badge.className='state-badge measured';}
+                else{badge.textContent='混合状態（もつれ中！）';badge.className='state-badge entangled';}
+            }
+        };
+
+        const p=window._pendingBloch;
+        if(p){window.setTarget(0,p.q0,p.snap);window.setTarget(1,p.q1,p.snap);if(p.q2)window.setTarget(2,p.q2,p.snap);window._pendingBloch=null;}
+        else if(typeof window.recompute==='function') window.recompute(false);
+    </script>
+
+    <script>
+        let probChart=null;
+        function initChart(){
+            const ctx=document.getElementById('probChart').getContext('2d');
+            probChart=new Chart(ctx,{type:'bar',data:{labels:['|00⟩','|01⟩','|10⟩','|11⟩'],datasets:[{data:[1,0,0,0],backgroundColor:['#5ee7ff','#9b7dff','#ffb454','#ff8bd0'],borderRadius:6,maxBarThickness:60}]},
+            options:{responsive:true,maintainAspectRatio:false,animation:{duration:400,easing:'easeOutQuart'},
+            scales:{y:{min:0,max:1,ticks:{color:'#a7b3cc',font:{family:'IBM Plex Mono',size:11}},grid:{color:'#1e2740'}},x:{ticks:{color:'#eef2fb',font:{family:'IBM Plex Mono',size:12}},grid:{display:false}}},
+            plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>(c.parsed.y*100).toFixed(1)+'%'}}}}});
+        }
+        function updateChart(probs){
+            if(!probChart)return;
+            if(probs['000']!==undefined){
+                probChart.data.datasets[0].data=[probs['000'],probs['001'],probs['010'],probs['011'],probs['100'],probs['101'],probs['110'],probs['111']];
+            } else {
+                probChart.data.datasets[0].data=[probs['00'],probs['01'],probs['10'],probs['11']];
+            }
+            probChart.update();
+        }
+        document.addEventListener('DOMContentLoaded',initChart);
+    </script>
+
+</body>
+</html>
