@@ -37,17 +37,22 @@
         .panel{background:linear-gradient(180deg,var(--bg-2),var(--bg-1));border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:18px}
         .panel-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-2);display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
         .panel-title b{color:var(--text-1);font-weight:600}
-        .palette{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
-        .gate-tile{font-family:var(--font-mono);color:var(--text-0);background:var(--rail);border:1px solid var(--line);border-radius:11px;padding:9px 14px;cursor:grab;user-select:none;transition:border-color .15s,transform .12s,box-shadow .15s;display:flex;flex-direction:column;align-items:center;gap:5px;width:76px}
-        .gate-tile .chip{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;background:var(--bg-0);border:1px solid var(--line)}
-        .gate-tile .tag{font-size:10px;color:var(--text-2);letter-spacing:.04em}
+        .palette{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+        .gate-tile{font-family:var(--font-mono);color:var(--text-0);background:var(--rail);border:1px solid var(--line);border-radius:11px;padding:8px 10px;cursor:grab;user-select:none;transition:border-color .15s,transform .12s,box-shadow .15s,background .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:78px;height:64px;box-sizing:border-box;flex-shrink:0}
+        .gate-tile .chip{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:700;background:var(--bg-0);border:1px solid var(--line);flex-shrink:0}
+        .gate-tile .tag{font-size:10px;color:var(--text-2);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-align:center}
         .gate-tile:hover{border-color:var(--cyan);transform:translateY(-2px);box-shadow:0 6px 16px -6px rgba(94,231,255,.35)}
-        .gate-tile.armed{border-color:var(--cyan);background:#16233b}
+        .gate-tile.armed{border-color:var(--cyan);background:#16233b;box-shadow:0 0 0 2px rgba(94,231,255,.25) inset}
         .gate-tile.h .chip{color:var(--cyan)}.gate-tile.x .chip{color:var(--amber)}.gate-tile.z .chip{color:var(--violet)}.gate-tile.cnot .chip{color:var(--rose)}
-        .sep{width:1px;align-self:stretch;background:var(--line);margin:0 2px}
-        .ghost-btn{font-family:var(--font-mono);font-size:12px;color:var(--text-1);background:transparent;border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;transition:border-color .15s,color .15s}
+        .sep{width:1px;height:36px;align-self:center;background:var(--line);margin:0 2px}
+        .ghost-btn{font-family:var(--font-mono);font-size:12px;color:var(--text-1);background:transparent;border:1px solid var(--line);border-radius:9px;padding:8px 14px;height:36px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .15s,color .15s}
         .ghost-btn:hover{border-color:var(--text-1);color:var(--text-0)}
-        .info-panel{margin-top:12px;border:1px dashed var(--line);border-radius:11px;padding:12px 15px;font-size:13px;color:var(--text-1);line-height:1.6}
+        .info-panel{margin-top:14px;border:1px dashed var(--line);border-radius:11px;padding:10px 16px;display:flex;gap:14px;align-items:center;background:rgba(15,21,36,.6);transition:border-color .2s ease;height:68px;box-sizing:border-box;overflow:hidden}
+        .info-panel .info-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:15px;background:var(--bg-0);border:1px solid var(--line);color:var(--info-color,var(--cyan));flex-shrink:0}
+        .info-panel .info-body{flex:1;min-width:0;overflow:hidden}
+        .info-panel .info-name{font-family:var(--font-display);font-weight:600;font-size:13.5px;color:var(--text-0);margin-bottom:2px;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .info-panel .info-desc{font-size:12px;color:var(--text-1);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .info-panel .info-matrix{font-family:var(--font-mono);font-size:9px;line-height:1.1;color:var(--cyan);white-space:pre;background:var(--bg-0);padding:4px 7px;border-radius:7px;border:1px solid var(--line);flex-shrink:0;align-self:center;overflow:hidden}
         /* Init State */
         .init-state-panel{margin-top:14px;background:rgba(155,125,255,.05);border:1px solid rgba(155,125,255,.25);border-radius:12px;padding:14px 18px;display:flex;align-items:center;flex-wrap:wrap;gap:18px}
         .init-state-panel .isp-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:var(--violet);text-transform:uppercase;white-space:nowrap}
@@ -164,10 +169,10 @@
         <section class="panel">
             <div class="panel-title">GATE PALETTE <b id="modeLabel">2量子ビット回路 — ドラッグ or タップで配置</b></div>
             <div class="palette">
-                <div class="gate-tile h" draggable="true" data-gate="H" ondragstart="onTileDragStart(event,'H')" onclick="armGate('H')"><span class="chip">H</span><span class="tag">Hadamard</span></div>
-                <div class="gate-tile x" draggable="true" data-gate="X" ondragstart="onTileDragStart(event,'X')" onclick="armGate('X')"><span class="chip">X</span><span class="tag">Pauli-X</span></div>
-                <div class="gate-tile z" draggable="true" data-gate="Z" ondragstart="onTileDragStart(event,'Z')" onclick="armGate('Z')"><span class="chip">Z</span><span class="tag">Pauli-Z</span></div>
-                <div class="gate-tile cnot" draggable="true" data-gate="CNOT" ondragstart="onTileDragStart(event,'CNOT')" onclick="armGate('CNOT')"><span class="chip">⊕</span><span class="tag">CNOT</span></div>
+                <div class="gate-tile h" draggable="true" data-gate="H" ondragstart="onTileDragStart(event,'H')" onclick="armGate('H')" onmouseenter="showGateInfo('H')" onmouseleave="onTileMouseLeave()"><span class="chip">H</span><span class="tag">Hadamard</span></div>
+                <div class="gate-tile x" draggable="true" data-gate="X" ondragstart="onTileDragStart(event,'X')" onclick="armGate('X')" onmouseenter="showGateInfo('X')" onmouseleave="onTileMouseLeave()"><span class="chip">X</span><span class="tag">Pauli-X</span></div>
+                <div class="gate-tile z" draggable="true" data-gate="Z" ondragstart="onTileDragStart(event,'Z')" onclick="armGate('Z')" onmouseenter="showGateInfo('Z')" onmouseleave="onTileMouseLeave()"><span class="chip">Z</span><span class="tag">Pauli-Z</span></div>
+                <div class="gate-tile cnot" draggable="true" data-gate="CNOT" ondragstart="onTileDragStart(event,'CNOT')" onclick="armGate('CNOT')" onmouseenter="showGateInfo('CNOT')" onmouseleave="onTileMouseLeave()"><span class="chip">⊕</span><span class="tag">CNOT</span></div>
                 <div class="sep"></div>
                 <button class="ghost-btn" onclick="undoGate()">1つ戻す</button>
                 <button class="ghost-btn" onclick="resetCircuit()">リセット</button>
@@ -189,7 +194,14 @@
             </div>
 
             <div class="info-panel" id="infoPanel">
-                プリセットを押すか、ゲートを回路マスにドラッグ＆ドロップしてください。Q0 初期状態スライダー（θ/φ）で送信したい量子状態を設定できます。
+                <div class="info-icon" id="infoIcon">ℹ️</div>
+                <div class="info-body">
+                    <div class="info-name" id="infoName">ゲート操作ガイド</div>
+                    <div class="info-desc" id="infoDesc">
+                        プリセットを押すか、上のゲートを回路マスにドラッグ＆ドロップ（またはタップ選択）してください。選択・ホバーしたゲートの詳細説明がここに表示されます。
+                    </div>
+                </div>
+                <div class="info-matrix" id="infoMatrix" style="display:none"></div>
             </div>
 
             <div class="preset-row">
@@ -243,7 +255,7 @@
             <div class="sphere-card" id="card0">
                 <div class="sphere-meta">
                     <div class="sphere-meta-header"><span class="name q0" id="qname0">Qubit 0</span><span class="rval" id="rval0">r = 1.000</span></div>
-                    <span class="state-badge pure" id="badge0">純粋状態（分離可能）</span>
+                    <span class="state-badge pure" id="badge0">純粋状態（非エンタングル）</span>
                 </div>
                 <canvas id="canvas0"></canvas>
                 <div class="vec-readout"><span>x <b id="x0">0.000</b></span><span>y <b id="y0">0.000</b></span><span>z <b id="z0">1.000</b></span></div>
@@ -252,7 +264,7 @@
             <div class="sphere-card" id="card1">
                 <div class="sphere-meta">
                     <div class="sphere-meta-header"><span class="name q1" id="qname1">Qubit 1</span><span class="rval" id="rval1">r = 1.000</span></div>
-                    <span class="state-badge pure" id="badge1">純粋状態（分離可能）</span>
+                    <span class="state-badge pure" id="badge1">純粋状態（非エンタングル）</span>
                 </div>
                 <canvas id="canvas1"></canvas>
                 <div class="vec-readout"><span>x <b id="x1">0.000</b></span><span>y <b id="y1">0.000</b></span><span>z <b id="z1">1.000</b></span></div>
@@ -261,7 +273,7 @@
             <div class="sphere-card" id="card2" style="display:none">
                 <div class="sphere-meta">
                     <div class="sphere-meta-header"><span class="name q2" id="qname2">Qubit 2 (Bob受信)</span><span class="rval" id="rval2">r = 1.000</span></div>
-                    <span class="state-badge pure" id="badge2">純粋状態（分離可能）</span>
+                    <span class="state-badge pure" id="badge2">純粋状態（非エンタングル）</span>
                 </div>
                 <canvas id="canvas2"></canvas>
                 <div class="vec-readout"><span>x <b id="x2">0.000</b></span><span>y <b id="y2">0.000</b></span><span>z <b id="z2">1.000</b></span></div>
@@ -328,10 +340,21 @@ def bloch_vector(rho2):
     r=min(float(np.sqrt(x*x+y*y+z*z)),1.0)
     return {"x":round(x,6),"y":round(y,6),"z":round(z,6),"r":round(r,6)}
 
+def normalize_probs(probs, lbs):
+    p = np.maximum(probs, 0.0)
+    tot = float(np.sum(p))
+    if tot > 1e-12: p = p / tot
+    rounded = [round(float(v), 6) for v in p]
+    diff = round(1.0 - sum(rounded), 6)
+    if abs(diff) > 0:
+        max_idx = int(np.argmax(p))
+        rounded[max_idx] = round(rounded[max_idx] + diff, 6)
+    return {lbs[i]: rounded[i] for i in range(len(lbs))}
+
 def make_step_2q(idx, psi, label, meas=None):
     rho=np.outer(psi,np.conj(psi)); probs=np.clip(np.real(np.diag(rho)),0,1)
     s={"step":idx,"label":label,"q0":bloch_vector(partial_trace_B(rho)),"q1":bloch_vector(partial_trace_A(rho)),
-       "probabilities":{"00":round(float(probs[0]),6),"01":round(float(probs[1]),6),"10":round(float(probs[2]),6),"11":round(float(probs[3]),6)}}
+       "probabilities":normalize_probs(probs,["00","01","10","11"])}
     if meas: s["measurement"]=meas
     return s
 
@@ -339,7 +362,7 @@ def make_step_3q(idx, psi, label, meas=None):
     rho=np.outer(psi,np.conj(psi)); probs=np.clip(np.real(np.diag(rho)),0,1)
     lbs=["000","001","010","011","100","101","110","111"]
     s={"step":idx,"label":label,"q0":bloch_vector(get_reduced_rho(rho,0)),"q1":bloch_vector(get_reduced_rho(rho,1)),"q2":bloch_vector(get_reduced_rho(rho,2)),
-       "probabilities":{lbs[i]:round(float(probs[i]),6) for i in range(8)}}
+       "probabilities":normalize_probs(probs,lbs)}
     if meas: s["measurement"]=meas
     return s
 
@@ -443,8 +466,8 @@ def teleport_simulate(theta, phi, meas_mode="random"):
     norm=np.sqrt(np.sum(np.abs(proj)**2))
     psi_c=proj/norm if norm>1e-10 else proj
 
-    meas_info={"m0":m0,"m1":m1,"prob":round(float(pair_probs[outcome]),4)}
-    steps.append(make_step_3q(len(steps),psi_c,f"📏 ベル測定: m0={m0}, m1={m1}",meas_info))
+    meas_info={"m0":m0,"m1":m1,"prob":round(float(pair_probs[outcome]),4),"mode":meas_mode}
+    steps.append(make_step_3q(len(steps),psi_c,f"📏 ベル測定（条件付き射影）: m0={m0}, m1={m1}",meas_info))
 
     psi_c=single_3qubit(Xm,2)@psi_c if m1==1 else psi_c
     steps.append(make_step_3q(len(steps),psi_c,f"📡 古典通信+補正: {'X on Q2' if m1==1 else '補正なし'} (m1={m1})",meas_info))
@@ -517,11 +540,89 @@ js.document.dispatchEvent(js.Event.new("pyready"))
             if (!isTeleportMode) recompute(true);
         }
 
+        const GATE_INFO = {
+            H: {
+                name: 'Hadamard ゲート (H)',
+                varColor: '--cyan',
+                matrix: '1/√2 [ 1   1 ]\n      [ 1  -1 ]',
+                desc: '1量子ビットに作用するゲート。|0⟩ を重ね合わせ状態 1/√2(|0⟩+|1⟩) に変えます。Bloch球上ではX軸とZ軸の中間軸まわりに180°回転します。'
+            },
+            X: {
+                name: 'Pauli-X ゲート (X)',
+                varColor: '--amber',
+                matrix: '[ 0   1 ]\n[ 1   0 ]',
+                desc: '「量子版NOTゲート」。|0⟩ と |1⟩ を反転させます。Bloch球上ではX軸まわりに180°回転し、状態ベクトルの上下を反転させます。'
+            },
+            Z: {
+                name: 'Pauli-Z ゲート (Z)',
+                varColor: '--violet',
+                matrix: '[ 1   0 ]\n[ 0  -1 ]',
+                desc: '位相反転ゲート。|1⟩ 成分の位相（符号）のみを反転させます（|+⟩ ↔ |-⟩）。Bloch球上ではZ軸まわりに180°回転します。'
+            },
+            CNOT: {
+                name: 'CNOT ゲート (制御NOT)',
+                varColor: '--rose',
+                matrix: '[1 0 0 0]\n[0 1 0 0]\n[0 0 0 1]\n[0 0 1 0]',
+                desc: '2量子ビット演算。制御ビットが |1⟩ のときのみ標的ビットに NOT 演算（X）を実行します。量子もつれ（エンタングルメント）を生成する主要なゲートです。'
+            },
+            M: {
+                name: 'ベル測定 (Measurement)',
+                varColor: '--amber',
+                matrix: 'P0 = |0⟩⟨0|\nP1 = |1⟩⟨1|',
+                desc: '量子状態の観測。量子ビットの状態を |0⟩ または |1⟩ の確定した古典ビット情報に崩壊（射影）させ、測定結果を得ます。'
+            }
+        };
+
+        function showGateInfo(type) {
+            const info = GATE_INFO[type];
+            if (!info) return;
+            const panel = document.getElementById('infoPanel');
+            panel.style.setProperty('--info-color', `var(${info.varColor})`);
+            
+            document.getElementById('infoIcon').textContent = type === 'CNOT' ? '⊕' : (type === 'M' ? '📏' : type);
+            document.getElementById('infoIcon').style.color = `var(${info.varColor})`;
+            document.getElementById('infoName').innerHTML = `<span style="color:var(${info.varColor})">${info.name}</span>`;
+            document.getElementById('infoDesc').textContent = info.desc;
+            
+            const matEl = document.getElementById('infoMatrix');
+            if (info.matrix) {
+                matEl.textContent = info.matrix;
+                matEl.style.display = 'block';
+                matEl.style.color = `var(${info.varColor})`;
+            } else {
+                matEl.style.display = 'none';
+            }
+        }
+
+        function resetGateInfo() {
+            if (armedGate && GATE_INFO[armedGate]) {
+                showGateInfo(armedGate);
+                return;
+            }
+            const panel = document.getElementById('infoPanel');
+            panel.style.setProperty('--info-color', 'var(--cyan)');
+            document.getElementById('infoIcon').textContent = 'ℹ️';
+            document.getElementById('infoIcon').style.color = 'var(--cyan)';
+            document.getElementById('infoName').textContent = 'ゲート操作ガイド';
+            document.getElementById('infoDesc').textContent = 'プリセットを押すか、上のゲートを回路マスにドラッグ＆ドロップ（またはタップ選択）してください。選択・ホバーしたゲートの詳細説明がここに表示されます。';
+            document.getElementById('infoMatrix').style.display = 'none';
+        }
+
+        function onTileMouseLeave() {
+            resetGateInfo();
+        }
+
         function armGate(type) {
             armedGate = (armedGate===type) ? null : type;
             document.querySelectorAll('.gate-tile').forEach(el => el.classList.toggle('armed', el.dataset.gate===armedGate));
+            if (armedGate) showGateInfo(armedGate);
+            else resetGateInfo();
         }
-        function onTileDragStart(ev, type) { ev.dataTransfer.setData('text/plain', type); ev.dataTransfer.effectAllowed='copy'; }
+        function onTileDragStart(ev, type) {
+            ev.dataTransfer.setData('text/plain', type);
+            ev.dataTransfer.effectAllowed='copy';
+            showGateInfo(type);
+        }
 
         function placeGate(col, row, type) {
             if (!grid[col]) return;
@@ -534,6 +635,7 @@ js.document.dispatchEvent(js.Event.new("pyready"))
                 const keys=currentMode===2?['q0','q1']:['q0','q1','q2'];
                 grid[col][keys[row]]={type};
             }
+            showGateInfo(type);
             renderGrid(); recompute(true);
         }
 
@@ -567,8 +669,11 @@ js.document.dispatchEvent(js.Event.new("pyready"))
         }
         function resetCircuit() {
             isTeleportMode=false;
+            armedGate=null;
+            document.querySelectorAll('.gate-tile').forEach(el => el.classList.remove('armed'));
             document.getElementById('measModeRow').style.display='none';
             document.getElementById('measBanner').classList.remove('visible');
+            resetGateInfo();
             resetGrid(); renderGrid(); recompute(true);
         }
 
@@ -597,15 +702,21 @@ js.document.dispatchEvent(js.Event.new("pyready"))
             if (s.measurement) {
                 const m=s.measurement;
                 banner.classList.add('visible');
-                document.getElementById('mbTitle').textContent=`📏 ベル測定結果（確率: ${(m.prob*100).toFixed(1)}%）`;
+                const isRandom = m.mode === 'random' || !m.mode;
+                const modeLabel = isRandom ? '🎲 確率的シミュレーション試行' : '⚙️ 条件付き射影';
+                document.getElementById('mbTitle').textContent=`📏 ベル測定結果 (${modeLabel} / 発生確率: ${(m.prob*100).toFixed(1)}%)`;
                 document.getElementById('mbBits').innerHTML=
                     `<span>m0(Q0)=</span><span class="mb-bit ${m.m0===0?'zero':'one'}">${m.m0}</span>
                      <span>m1(Q1)=</span><span class="mb-bit ${m.m1===0?'zero':'one'}">${m.m1}</span>`;
                 const corrections=[];
                 if (m.m1===1) corrections.push('X on Q2');
                 if (m.m0===1) corrections.push('Z on Q2');
-                document.getElementById('mbCorrection').textContent=
-                    corrections.length ? '📡 Bobへの補正: '+corrections.join(', ') : '📡 Bobへの補正: なし（恒等ゲート）';
+                const modeDesc = isRandom
+                    ? '【ランダム観測】測定確率分布に基づき、1回の実験結果をサンプリングして状態を崩壊（射影測定）させました。'
+                    : '【条件指定観測】特定の測定結果に条件付けされた部分空間へ状態を射影し、Bobの受信状態を検証しています。';
+                document.getElementById('mbCorrection').innerHTML=
+                    (corrections.length ? '📡 Bobへの補正: '+corrections.join(', ') : '📡 Bobへの補正: なし（恒等ゲート）') +
+                    `<br><span style="font-size:11.5px;color:var(--text-1);margin-top:4px;display:block">${modeDesc}</span>`;
             } else if (!isTeleportMode || idx < 1) {
                 banner.classList.remove('visible');
             }
@@ -649,8 +760,24 @@ js.document.dispatchEvent(js.Event.new("pyready"))
         };
         function loadPreset(name) {
             isTeleportMode=false; document.getElementById('measModeRow').style.display='none'; document.getElementById('measBanner').classList.remove('visible');
-            if (name==='bell') grid=JSON.parse(JSON.stringify(currentMode===2?PRESETS.bell2:PRESETS.bell3));
-            else if (name==='ghz') { if(currentMode!==3)setMode(3); grid=JSON.parse(JSON.stringify(PRESETS.ghz)); }
+            if (name==='bell') {
+                grid=JSON.parse(JSON.stringify(currentMode===2?PRESETS.bell2:PRESETS.bell3));
+                document.getElementById('infoPanel').style.setProperty('--info-color', 'var(--violet)');
+                document.getElementById('infoIcon').textContent = '⚛️';
+                document.getElementById('infoIcon').style.color = 'var(--violet)';
+                document.getElementById('infoName').innerHTML = '<span style="color:var(--violet)">ベル状態 (Bell State)</span>';
+                document.getElementById('infoDesc').textContent = 'HゲートとCNOTゲートにより、2つの量子ビットが最大にもつれた状態 (|00⟩ + |11⟩)/√2 を生成します。';
+                document.getElementById('infoMatrix').style.display = 'none';
+            } else if (name==='ghz') {
+                if(currentMode!==3)setMode(3);
+                grid=JSON.parse(JSON.stringify(PRESETS.ghz));
+                document.getElementById('infoPanel').style.setProperty('--info-color', 'var(--rose)');
+                document.getElementById('infoIcon').textContent = '🌀';
+                document.getElementById('infoIcon').style.color = 'var(--rose)';
+                document.getElementById('infoName').innerHTML = '<span style="color:var(--rose)">GHZ状態 (3ビットもつれ)</span>';
+                document.getElementById('infoDesc').textContent = '3量子ビット全体が最大にもつれた状態 (|000⟩ + |111⟩)/√2 を生成します。各ビット単体の純粋度は失われ混合状態になります。';
+                document.getElementById('infoMatrix').style.display = 'none';
+            }
             renderGrid(); recompute(true);
         }
         function loadTeleportPreset() {
@@ -659,7 +786,12 @@ js.document.dispatchEvent(js.Event.new("pyready"))
             grid = JSON.parse(JSON.stringify(PRESETS.teleport));
             renderGrid();
             document.getElementById('measModeRow').style.display='flex';
-            document.getElementById('infoPanel').textContent='🚀 量子テレポーテーション: Q0(Alice)の状態をQ2(Bob)へ転送します。下の回路マスにベル対生成、ベル測定、Bobの補正ゲート(X/Z)が自動セットされました。';
+            document.getElementById('infoPanel').style.setProperty('--info-color', 'var(--cyan)');
+            document.getElementById('infoIcon').textContent = '🚀';
+            document.getElementById('infoIcon').style.color = 'var(--cyan)';
+            document.getElementById('infoName').innerHTML = '<span style="color:var(--cyan)">量子テレポーテーション</span>';
+            document.getElementById('infoDesc').textContent = 'Q0 (Alice) の量子状態を Q2 (Bob) へ転送します。ベル対生成、ベル測定、Bobの補正ゲート(X/Z)が自動セットされました。';
+            document.getElementById('infoMatrix').style.display = 'none';
             rerunTeleport();
         }
         function rerunTeleport() {
@@ -700,12 +832,16 @@ js.document.dispatchEvent(js.Event.new("pyready"))
                 cell.classList.add('filled');
                 if(g.cnot.control===row){cell.classList.add('gate-cnot-ctrl');cell.innerHTML='<span class="dot"></span><span class="cnot-flip-icon">⇅</span>';}
                 else if(g.cnot.target===row){cell.classList.add('gate-cnot-tgt');cell.innerHTML='<span>⊕</span><span class="cnot-flip-icon">⇅</span>';}
+                cell.addEventListener('mouseenter',()=>showGateInfo('CNOT'));
+                cell.addEventListener('mouseleave',()=>onTileMouseLeave());
             } else {
                 const single=g[['q0','q1','q2'][row]];
                 if(single){
                     const gc={H:'gate-h',X:'gate-x',Z:'gate-z',M:'gate-x'}[single.type]||'gate-h';
                     cell.classList.add('filled',gc);
                     cell.textContent=single.type==='M'?'📏M':single.type;
+                    cell.addEventListener('mouseenter',()=>showGateInfo(single.type));
+                    cell.addEventListener('mouseleave',()=>onTileMouseLeave());
                 }
             }
             return cell;
@@ -746,7 +882,7 @@ js.document.dispatchEvent(js.Event.new("pyready"))
             scene.add(new THREE.AmbientLight(0xffffff,1));
             let cur={x:0,y:0,z:1,r:1},tgt={x:0,y:0,z:1,r:1};
             function applyVec(v){
-                const len=Math.max(v.r,0.0001),d3=new THREE.Vector3(v.x,v.z,v.y);
+                const len=Math.max(v.r,0.0001),d3=new THREE.Vector3(v.x,v.y,v.z);
                 const norm=d3.length()>1e-4?d3.clone().normalize():new THREE.Vector3(0,1,0);
                 group.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),norm);
                 const sl=Math.max(len-0.14,0.001);shaft.scale.set(1,sl,1);shaft.position.y=sl/2;head.position.y=sl+0.07;
@@ -779,9 +915,9 @@ js.document.dispatchEvent(js.Event.new("pyready"))
             const pb=g(`pbar${qi}`);if(pb)pb.style.width=(vec.r*100).toFixed(1)+'%';
             const badge=g(`badge${qi}`);
             if(badge){
-                if(vec.r>=0.99){badge.textContent='純粋状態（分離可能）';badge.className='state-badge pure';}
-                else if(vec.r<0.05){badge.textContent='完全混合（測定済み）';badge.className='state-badge measured';}
-                else{badge.textContent='混合状態（もつれ中！）';badge.className='state-badge entangled';}
+                if(vec.r>=0.99){badge.textContent='純粋状態（非エンタングル）';badge.className='state-badge pure';}
+                else if(vec.r<0.05){badge.textContent='最大混合状態（最大エンタングル）';badge.className='state-badge measured';}
+                else{badge.textContent='混合状態（部分エンタングル）';badge.className='state-badge entangled';}
             }
         };
 
