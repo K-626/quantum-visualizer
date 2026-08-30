@@ -8,143 +8,1228 @@
     <link rel="stylesheet" href="https://pyscript.net/releases/2024.11.1/core.css">
     <script type="module" src="https://pyscript.net/releases/2024.11.1/core.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
     <style>
         :root {
-            --bg-0:#0a0e17;--bg-1:#0f1524;--bg-2:#141b2e;--rail:#1b2338;--line:#26314a;
-            --cyan:#5ee7ff;--violet:#9b7dff;--amber:#ffb454;--emerald:#53e09c;--rose:#ff8bd0;
-            --text-0:#eef2fb;--text-1:#a7b3cc;--text-2:#6b7794;
-            --q0:#5ee7ff;--q1:#ff8bd0;--q2:#53e09c;
-            --font-display:'Space Grotesk',sans-serif;--font-mono:'IBM Plex Mono',monospace;--font-body:'Inter',sans-serif;
+            --bg-0: #0a0e17;
+            --bg-1: #0f1524;
+            --bg-2: #141b2e;
+            --rail: #1b2338;
+            --line: #26314a;
+            --cyan: #5ee7ff;
+            --violet: #9b7dff;
+            --amber: #ffb454;
+            --emerald: #53e09c;
+            --rose: #ff8bd0;
+            --text-0: #eef2fb;
+            --text-1: #a7b3cc;
+            --text-2: #6b7794;
+            --q0: #5ee7ff;
+            --q1: #ff8bd0;
+            --q2: #53e09c;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-mono: 'IBM Plex Mono', monospace;
+            --font-body: 'Inter', sans-serif;
         }
-        *{box-sizing:border-box}html,body{margin:0;padding:0}
-        body{background:radial-gradient(1100px 600px at 12% -10%,#17223f 0%,transparent 60%),radial-gradient(900px 500px at 100% 0%,#201636 0%,transparent 55%),var(--bg-0);color:var(--text-0);font-family:var(--font-body);min-height:100vh;padding:28px 20px 60px}
-        .wrap{max-width:1200px;margin:0 auto}
-        header{margin-bottom:22px}
-        .eyebrow{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);display:flex;align-items:center;gap:10px;margin-bottom:10px}
-        .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:pulse 2s ease-in-out infinite}
-        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-        @keyframes spin{to{transform:rotate(360deg)}}
-        @keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
-        h1{font-family:var(--font-display);font-weight:700;font-size:clamp(24px,4vw,36px);margin:0 0 8px;letter-spacing:-.01em}
-        h1 span{color:var(--violet)}
-        header p{color:var(--text-1);font-size:14px;max-width:680px;line-height:1.6;margin:0}
-        .mode-bar{display:flex;align-items:center;gap:8px;margin-bottom:18px}
-        .mode-btn{font-family:var(--font-mono);font-size:12px;padding:7px 16px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--text-1);cursor:pointer;transition:all .2s}
-        .mode-btn.active{border-color:var(--cyan);color:var(--cyan);background:rgba(94,231,255,.08);box-shadow:0 0 12px rgba(94,231,255,.2)}
-        .mode-btn:hover:not(.active){border-color:var(--text-1);color:var(--text-0)}
-        .panel{background:linear-gradient(180deg,var(--bg-2),var(--bg-1));border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:18px}
-        .panel-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-2);display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-        .panel-title b{color:var(--text-1);font-weight:600}
-        .palette{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-        .gate-tile{font-family:var(--font-mono);color:var(--text-0);background:var(--rail);border:1px solid var(--line);border-radius:11px;padding:8px 10px;cursor:grab;user-select:none;transition:border-color .15s,transform .12s,box-shadow .15s,background .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:78px;height:64px;box-sizing:border-box;flex-shrink:0}
-        .gate-tile .chip{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:700;background:var(--bg-0);border:1px solid var(--line);flex-shrink:0}
-        .gate-tile .tag{font-size:10px;color:var(--text-2);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-align:center}
-        .gate-tile:hover{border-color:var(--cyan);transform:translateY(-2px);box-shadow:0 6px 16px -6px rgba(94,231,255,.35)}
-        .gate-tile.armed{border-color:var(--cyan);background:#16233b;box-shadow:0 0 0 2px rgba(94,231,255,.25) inset}
-        .gate-tile.h .chip{color:var(--cyan)}.gate-tile.x .chip{color:var(--amber)}.gate-tile.z .chip{color:var(--violet)}.gate-tile.cnot .chip{color:var(--rose)}
-        .sep{width:1px;height:36px;align-self:center;background:var(--line);margin:0 2px}
-        .ghost-btn{font-family:var(--font-mono);font-size:12px;color:var(--text-1);background:transparent;border:1px solid var(--line);border-radius:9px;padding:8px 14px;height:36px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .15s,color .15s}
-        .ghost-btn:hover{border-color:var(--text-1);color:var(--text-0)}
-        .info-panel{margin-top:14px;border:1px dashed var(--line);border-radius:11px;padding:10px 16px;display:flex;gap:14px;align-items:center;background:rgba(15,21,36,.6);transition:border-color .2s ease;height:68px;box-sizing:border-box;overflow:hidden}
-        .info-panel .info-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:15px;background:var(--bg-0);border:1px solid var(--line);color:var(--info-color,var(--cyan));flex-shrink:0}
-        .info-panel .info-body{flex:1;min-width:0;overflow:hidden}
-        .info-panel .info-name{font-family:var(--font-display);font-weight:600;font-size:13.5px;color:var(--text-0);margin-bottom:2px;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-        .info-panel .info-desc{font-size:12px;color:var(--text-1);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-        .info-panel .info-matrix{font-family:var(--font-mono);font-size:9px;line-height:1.1;color:var(--cyan);white-space:pre;background:var(--bg-0);padding:4px 7px;border-radius:7px;border:1px solid var(--line);flex-shrink:0;align-self:center;overflow:hidden}
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            background: radial-gradient(1100px 600px at 12% -10%, #17223f 0%, transparent 60%), radial-gradient(900px 500px at 100% 0%, #201636 0%, transparent 55%), var(--bg-0);
+            color: var(--text-0);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            padding: 28px 20px 60px
+        }
+
+        .wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            transform-origin: top center;
+            transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        header {
+            margin-bottom: 22px
+        }
+
+        .eyebrow {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            color: var(--cyan);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px
+        }
+
+        .eyebrow .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 8px var(--cyan);
+            animation: pulse 2s ease-in-out infinite
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .35
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: clamp(24px, 4vw, 36px);
+            margin: 0 0 8px;
+            letter-spacing: -.01em
+        }
+
+        h1 span {
+            color: var(--violet)
+        }
+
+        header p {
+            color: var(--text-1);
+            font-size: 14px;
+            max-width: 680px;
+            line-height: 1.6;
+            margin: 0
+        }
+
+        .mode-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+            flex-wrap: wrap
+        }
+
+        .mode-group {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .mode-btn {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            padding: 7px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--text-1);
+            cursor: pointer;
+            transition: all .2s
+        }
+
+        .mode-btn.active {
+            border-color: var(--cyan);
+            color: var(--cyan);
+            background: rgba(94, 231, 255, .08);
+            box-shadow: 0 0 12px rgba(94, 231, 255, .2)
+        }
+
+        .mode-btn:hover:not(.active) {
+            border-color: var(--text-1);
+            color: var(--text-0)
+        }
+
+        .panel {
+            background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 20px 22px;
+            margin-bottom: 18px
+        }
+
+        .panel-title {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--text-2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px
+        }
+
+        .panel-title b {
+            color: var(--text-1);
+            font-weight: 600
+        }
+
+        .palette {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center
+        }
+
+        .gate-tile {
+            font-family: var(--font-mono);
+            color: var(--text-0);
+            background: var(--rail);
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            padding: 8px 10px;
+            cursor: grab;
+            user-select: none;
+            transition: border-color .15s, transform .12s, box-shadow .15s, background .15s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            width: 78px;
+            height: 64px;
+            box-sizing: border-box;
+            flex-shrink: 0
+        }
+
+        .gate-tile .chip {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13.5px;
+            font-weight: 700;
+            background: var(--bg-0);
+            border: 1px solid var(--line);
+            flex-shrink: 0
+        }
+
+        .gate-tile .tag {
+            font-size: 10px;
+            color: var(--text-2);
+            letter-spacing: .02em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+            text-align: center
+        }
+
+        .gate-tile:hover {
+            border-color: var(--cyan);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px -6px rgba(94, 231, 255, .35)
+        }
+
+        .gate-tile.armed {
+            border-color: var(--cyan);
+            background: #16233b;
+            box-shadow: 0 0 0 2px rgba(94, 231, 255, .25) inset
+        }
+
+        .gate-tile.h .chip {
+            color: var(--cyan)
+        }
+
+        .gate-tile.x .chip {
+            color: var(--amber)
+        }
+
+        .gate-tile.z .chip {
+            color: var(--violet)
+        }
+
+        .gate-tile.cnot .chip {
+            color: var(--rose)
+        }
+
+        .sep {
+            width: 1px;
+            height: 36px;
+            align-self: center;
+            background: var(--line);
+            margin: 0 2px
+        }
+
+        .ghost-btn {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-1);
+            background: transparent;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 8px 14px;
+            height: 36px;
+            box-sizing: border-box;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: border-color .15s, color .15s
+        }
+
+        .ghost-btn:hover {
+            border-color: var(--text-1);
+            color: var(--text-0)
+        }
+
+        .info-panel {
+            margin-top: 14px;
+            border: 1px dashed var(--line);
+            border-radius: 11px;
+            padding: 10px 16px;
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            background: rgba(15, 21, 36, .6);
+            transition: border-color .2s ease;
+            height: 68px;
+            box-sizing: border-box;
+            overflow: hidden
+        }
+
+        .info-panel .info-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 15px;
+            background: var(--bg-0);
+            border: 1px solid var(--line);
+            color: var(--info-color, var(--cyan));
+            flex-shrink: 0
+        }
+
+        .info-panel .info-body {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden
+        }
+
+        .info-panel .info-name {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 13.5px;
+            color: var(--text-0);
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .info-panel .info-desc {
+            font-size: 12px;
+            color: var(--text-1);
+            line-height: 1.45;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden
+        }
+
+        .info-panel .info-matrix {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            line-height: 1.1;
+            color: var(--cyan);
+            white-space: pre;
+            background: var(--bg-0);
+            padding: 4px 7px;
+            border-radius: 7px;
+            border: 1px solid var(--line);
+            flex-shrink: 0;
+            align-self: center;
+            overflow: hidden
+        }
+
         /* Init State */
-        .init-state-panel{margin-top:14px;background:rgba(155,125,255,.05);border:1px solid rgba(155,125,255,.25);border-radius:12px;padding:14px 18px;display:flex;align-items:center;flex-wrap:wrap;gap:18px}
-        .init-state-panel .isp-title{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:var(--violet);text-transform:uppercase;white-space:nowrap}
-        .slider-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-        .slider-group label{font-family:var(--font-mono);font-size:12px;color:var(--text-1);white-space:nowrap}
-        .slider-group input[type=range]{width:120px;-webkit-appearance:none;height:4px;border-radius:3px;background:var(--line);outline:none}
-        .slider-group input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--violet);box-shadow:0 0 8px rgba(155,125,255,.7);cursor:pointer}
-        .slider-group .val{font-family:var(--font-mono);font-size:12px;color:var(--cyan);min-width:38px}
-        .state-formula{font-family:var(--font-mono);font-size:12px;color:var(--text-0);background:var(--bg-0);border:1px solid var(--line);border-radius:7px;padding:5px 10px}
+        .init-state-panel {
+            margin-top: 14px;
+            background: rgba(155, 125, 255, .05);
+            border: 1px solid rgba(155, 125, 255, .25);
+            border-radius: 12px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px
+        }
+
+        .init-state-panel .isp-title {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            letter-spacing: .1em;
+            color: var(--violet);
+            text-transform: uppercase;
+            white-space: nowrap
+        }
+
+        .slider-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap
+        }
+
+        .slider-group label {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-1);
+            white-space: nowrap
+        }
+
+        .slider-group input[type=range] {
+            width: 120px;
+            -webkit-appearance: none;
+            height: 4px;
+            border-radius: 3px;
+            background: var(--line);
+            outline: none
+        }
+
+        .slider-group input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--violet);
+            box-shadow: 0 0 8px rgba(155, 125, 255, .7);
+            cursor: pointer
+        }
+
+        .slider-group .val {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--cyan);
+            min-width: 38px
+        }
+
+        .state-formula {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-0);
+            background: var(--bg-0);
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            padding: 5px 10px
+        }
+
         /* Circuit */
-        .circuit{margin-top:18px}.circuit-scroll{overflow-x:auto;padding-bottom:6px}
-        .circuit-grid{display:grid;align-items:center;column-gap:12px;row-gap:5px;min-width:max-content}
-        .qtag{font-family:var(--font-mono);font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;grid-column:1}
-        .qtag .swatch{width:8px;height:8px;border-radius:50%}
-        .qtag.q0{color:var(--q0)}.qtag.q0 .swatch{background:var(--q0);box-shadow:0 0 6px var(--q0)}
-        .qtag.q1{color:var(--q1)}.qtag.q1 .swatch{background:var(--q1);box-shadow:0 0 6px var(--q1)}
-        .qtag.q2{color:var(--q2)}.qtag.q2 .swatch{background:var(--q2);box-shadow:0 0 6px var(--q2)}
-        .rail-line{height:2px;background:var(--line);border-radius:2px;align-self:center;z-index:0}
-        .cell{width:48px;height:48px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:700;font-size:14px;border:1.5px dashed var(--line);background:var(--rail);color:var(--text-2);position:relative;cursor:pointer;z-index:1;transition:border-color .15s,transform .1s}
-        .cell:hover{border-color:var(--text-1);transform:translateY(-1px)}
-        .cell.drop-hover{border-color:var(--cyan);background:#16233b}
-        .cell.filled{border-style:solid}
-        .cell.gate-h{border-color:var(--cyan);color:var(--cyan);background:rgba(94,231,255,.08);box-shadow:0 0 12px -4px rgba(94,231,255,.5)}
-        .cell.gate-x{border-color:var(--amber);color:var(--amber);background:rgba(255,180,84,.08);box-shadow:0 0 12px -4px rgba(255,180,84,.5)}
-        .cell.gate-z{border-color:var(--violet);color:var(--violet);background:rgba(155,125,255,.08);box-shadow:0 0 12px -4px rgba(155,125,255,.5)}
-        .cell.gate-cnot-ctrl{border-color:var(--rose);color:var(--rose);background:rgba(255,139,208,.08)}
-        .cell.gate-cnot-ctrl .dot{width:9px;height:9px;border-radius:50%;background:currentColor}
-        .cell.gate-cnot-tgt{border-color:var(--rose);color:var(--rose);background:rgba(255,139,208,.08);box-shadow:0 0 12px -4px rgba(255,139,208,.5)}
-        .cnot-flip-icon{position:absolute;bottom:2px;right:3px;font-size:9px;color:var(--rose);opacity:.6;transition:opacity .15s}
-        .cell:hover .cnot-flip-icon{opacity:1}
-        .cnot-wire{width:2px;height:100%;background:var(--rose);justify-self:center;opacity:.7;z-index:0}
-        .add-col-btn{width:32px;height:32px;border-radius:50%;border:1px dashed var(--line);background:transparent;color:var(--text-2);cursor:pointer;font-size:16px;transition:border-color .15s,color .15s}
-        .add-col-btn:hover{border-color:var(--cyan);color:var(--cyan)}
-        .col-index{font-family:var(--font-mono);font-size:10px;color:var(--text-2);text-align:center}
+        .circuit {
+            margin-top: 18px
+        }
+
+        .circuit-scroll {
+            overflow-x: auto;
+            padding-bottom: 6px
+        }
+
+        .circuit-grid {
+            display: grid;
+            align-items: center;
+            column-gap: 12px;
+            row-gap: 5px;
+            min-width: max-content
+        }
+
+        .qtag {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            grid-column: 1
+        }
+
+        .qtag .swatch {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%
+        }
+
+        .qtag.q0 {
+            color: var(--q0)
+        }
+
+        .qtag.q0 .swatch {
+            background: var(--q0);
+            box-shadow: 0 0 6px var(--q0)
+        }
+
+        .qtag.q1 {
+            color: var(--q1)
+        }
+
+        .qtag.q1 .swatch {
+            background: var(--q1);
+            box-shadow: 0 0 6px var(--q1)
+        }
+
+        .qtag.q2 {
+            color: var(--q2)
+        }
+
+        .qtag.q2 .swatch {
+            background: var(--q2);
+            box-shadow: 0 0 6px var(--q2)
+        }
+
+        .rail-line {
+            height: 2px;
+            background: var(--line);
+            border-radius: 2px;
+            align-self: center;
+            z-index: 0
+        }
+
+        .cell {
+            width: 48px;
+            height: 48px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 14px;
+            border: 1.5px dashed var(--line);
+            background: var(--rail);
+            color: var(--text-2);
+            position: relative;
+            cursor: pointer;
+            z-index: 1;
+            transition: border-color .15s, transform .1s
+        }
+
+        .cell:hover {
+            border-color: var(--text-1);
+            transform: translateY(-1px)
+        }
+
+        .cell.drop-hover {
+            border-color: var(--cyan);
+            background: #16233b
+        }
+
+        .cell.filled {
+            border-style: solid
+        }
+
+        .cell.gate-h {
+            border-color: var(--cyan);
+            color: var(--cyan);
+            background: rgba(94, 231, 255, .08);
+            box-shadow: 0 0 12px -4px rgba(94, 231, 255, .5)
+        }
+
+        .cell.gate-x {
+            border-color: var(--amber);
+            color: var(--amber);
+            background: rgba(255, 180, 84, .08);
+            box-shadow: 0 0 12px -4px rgba(255, 180, 84, .5)
+        }
+
+        .cell.gate-z {
+            border-color: var(--violet);
+            color: var(--violet);
+            background: rgba(155, 125, 255, .08);
+            box-shadow: 0 0 12px -4px rgba(155, 125, 255, .5)
+        }
+
+        .cell.gate-cnot-ctrl {
+            border-color: var(--rose);
+            color: var(--rose);
+            background: rgba(255, 139, 208, .08)
+        }
+
+        .cell.gate-cnot-ctrl .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: currentColor
+        }
+
+        .cell.gate-cnot-tgt {
+            border-color: var(--rose);
+            color: var(--rose);
+            background: rgba(255, 139, 208, .08);
+            box-shadow: 0 0 12px -4px rgba(255, 139, 208, .5)
+        }
+
+        .cnot-flip-icon {
+            position: absolute;
+            bottom: 2px;
+            right: 3px;
+            font-size: 9px;
+            color: var(--rose);
+            opacity: .6;
+            transition: opacity .15s
+        }
+
+        .cell:hover .cnot-flip-icon {
+            opacity: 1
+        }
+
+        .cnot-wire {
+            width: 2px;
+            height: 100%;
+            background: var(--rose);
+            justify-self: center;
+            opacity: .7;
+            z-index: 0
+        }
+
+        .add-col-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px dashed var(--line);
+            background: transparent;
+            color: var(--text-2);
+            cursor: pointer;
+            font-size: 16px;
+            transition: border-color .15s, color .15s
+        }
+
+        .add-col-btn:hover {
+            border-color: var(--cyan);
+            color: var(--cyan)
+        }
+
+        .col-index {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-2);
+            text-align: center
+        }
+
         /* Timeline */
-        .timeline-row{display:flex;align-items:center;gap:12px;margin-top:14px}
-        .timeline-row input[type=range]{flex:1;-webkit-appearance:none;height:4px;border-radius:3px;background:var(--line);outline:none}
-        .timeline-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px rgba(94,231,255,.7);cursor:pointer}
-        .play-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--rail);color:var(--cyan);cursor:pointer;flex:none;font-size:12px;transition:border-color .15s}
-        .play-btn:hover{border-color:var(--cyan)}
-        .step-label{font-family:var(--font-mono);font-size:12px;color:var(--text-1);min-width:200px;text-align:right}
+        .timeline-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 14px
+        }
+
+        .timeline-row input[type=range] {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 4px;
+            border-radius: 3px;
+            background: var(--line);
+            outline: none
+        }
+
+        .timeline-row input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 10px rgba(94, 231, 255, .7);
+            cursor: pointer
+        }
+
+        .play-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--line);
+            background: var(--rail);
+            color: var(--cyan);
+            cursor: pointer;
+            flex: none;
+            font-size: 12px;
+            transition: border-color .15s
+        }
+
+        .play-btn:hover {
+            border-color: var(--cyan)
+        }
+
+        .step-label {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-1);
+            min-width: 200px;
+            text-align: right
+        }
+
         /* Measurement Banner */
-        .measurement-banner{display:none;margin-top:14px;padding:12px 16px;border-radius:11px;border:1px solid rgba(255,180,84,.4);background:rgba(255,180,84,.07);animation:slideIn .3s ease}
-        .measurement-banner.visible{display:flex;align-items:flex-start;gap:12px}
-        .mb-icon{font-size:20px;flex:none}
-        .mb-body{flex:1}
-        .mb-title{font-family:var(--font-display);font-weight:600;font-size:14px;color:var(--amber);margin-bottom:3px}
-        .mb-detail{font-family:var(--font-mono);font-size:12px;color:var(--text-1);line-height:1.6}
-        .mb-result-bits{display:flex;gap:8px;margin:6px 0;align-items:center;flex-wrap:wrap}
-        .mb-bit{padding:3px 10px;border-radius:6px;font-family:var(--font-mono);font-weight:700;font-size:14px}
-        .mb-bit.zero{background:rgba(94,231,255,.15);color:var(--cyan);border:1px solid rgba(94,231,255,.3)}
-        .mb-bit.one{background:rgba(255,180,84,.2);color:var(--amber);border:1px solid rgba(255,180,84,.4)}
-        .mb-correction{margin-top:5px;font-family:var(--font-mono);font-size:12px;color:var(--emerald)}
+        .measurement-banner {
+            display: none;
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: 11px;
+            border: 1px solid rgba(255, 180, 84, .4);
+            background: rgba(255, 180, 84, .07);
+            animation: slideIn .3s ease
+        }
+
+        .measurement-banner.visible {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px
+        }
+
+        .mb-icon {
+            font-size: 20px;
+            flex: none
+        }
+
+        .mb-body {
+            flex: 1
+        }
+
+        .mb-title {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--amber);
+            margin-bottom: 3px
+        }
+
+        .mb-detail {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-1);
+            line-height: 1.6
+        }
+
+        .mb-result-bits {
+            display: flex;
+            gap: 8px;
+            margin: 6px 0;
+            align-items: center;
+            flex-wrap: wrap
+        }
+
+        .mb-bit {
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 14px
+        }
+
+        .mb-bit.zero {
+            background: rgba(94, 231, 255, .15);
+            color: var(--cyan);
+            border: 1px solid rgba(94, 231, 255, .3)
+        }
+
+        .mb-bit.one {
+            background: rgba(255, 180, 84, .2);
+            color: var(--amber);
+            border: 1px solid rgba(255, 180, 84, .4)
+        }
+
+        .mb-correction {
+            margin-top: 5px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--emerald)
+        }
+
         /* Meas mode */
-        .meas-mode-row{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
-        .meas-mode-row label{font-family:var(--font-mono);font-size:11.5px;color:var(--text-2)}
-        .meas-mode-row select{font-family:var(--font-mono);font-size:12px;background:var(--bg-0);border:1px solid var(--line);color:var(--text-0);border-radius:8px;padding:4px 8px;cursor:pointer}
-        .meas-mode-row button{font-family:var(--font-mono);font-size:12px;background:rgba(255,180,84,.12);border:1px solid rgba(255,180,84,.35);color:var(--amber);border-radius:8px;padding:5px 12px;cursor:pointer;transition:background .15s}
-        .meas-mode-row button:hover{background:rgba(255,180,84,.22)}
+        .meas-mode-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap
+        }
+
+        .meas-mode-row label {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--text-2)
+        }
+
+        .meas-mode-row select {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            background: var(--bg-0);
+            border: 1px solid var(--line);
+            color: var(--text-0);
+            border-radius: 8px;
+            padding: 4px 8px;
+            cursor: pointer
+        }
+
+        .meas-mode-row button {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            background: rgba(255, 180, 84, .12);
+            border: 1px solid rgba(255, 180, 84, .35);
+            color: var(--amber);
+            border-radius: 8px;
+            padding: 5px 12px;
+            cursor: pointer;
+            transition: background .15s
+        }
+
+        .meas-mode-row button:hover {
+            background: rgba(255, 180, 84, .22)
+        }
+
         /* Presets */
-        .preset-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-        .preset-btn{font-family:var(--font-mono);font-size:12px;padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:var(--rail);color:var(--text-1);cursor:pointer;transition:all .2s}
-        .preset-btn:hover{border-color:var(--violet);color:var(--violet);background:rgba(155,125,255,.08)}
-        .preset-btn.teleport{border-color:rgba(94,231,255,.4);color:var(--cyan);background:rgba(94,231,255,.06)}
-        .preset-btn.teleport:hover{background:rgba(94,231,255,.14)}
+        .preset-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 14px
+        }
+
+        .preset-btn {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            padding: 7px 14px;
+            border-radius: 9px;
+            border: 1px solid var(--line);
+            background: var(--rail);
+            color: var(--text-1);
+            cursor: pointer;
+            transition: all .2s
+        }
+
+        .preset-btn:hover {
+            border-color: var(--violet);
+            color: var(--violet);
+            background: rgba(155, 125, 255, .08)
+        }
+
+        .preset-btn.teleport {
+            border-color: rgba(94, 231, 255, .4);
+            color: var(--cyan);
+            background: rgba(94, 231, 255, .06)
+        }
+
+        .preset-btn.teleport:hover {
+            background: rgba(94, 231, 255, .14)
+        }
+
         /* Viz */
-        .viz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:0 2px}
-        .viz-grid{display:grid;gap:16px}
-        .viz-grid.two{grid-template-columns:1fr 1fr}
-        .viz-grid.three{grid-template-columns:1fr 1fr 1fr}
-        @media(max-width:860px){.viz-grid.three{grid-template-columns:1fr 1fr}}
-        @media(max-width:540px){.viz-grid.three,.viz-grid.two{grid-template-columns:1fr}}
-        .sphere-card{background:radial-gradient(circle at 50% 30%,#182036 0%,var(--bg-1) 70%);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
-        .sphere-card canvas{width:100% !important;height:230px !important;border-radius:8px}
-        .sphere-meta{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
-        .sphere-meta-header{display:flex;justify-content:space-between;align-items:center}
-        .sphere-meta .name{font-family:var(--font-display);font-weight:600;font-size:13px}
-        .sphere-meta .name.q0{color:var(--q0)}.sphere-meta .name.q1{color:var(--q1)}.sphere-meta .name.q2{color:var(--q2)}
-        .sphere-meta .rval{font-family:var(--font-mono);font-size:11px;color:var(--text-2)}
-        .state-badge{font-family:var(--font-mono);font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500;transition:all .25s ease;align-self:flex-start}
-        .state-badge.pure{background:rgba(94,231,255,.1);color:var(--cyan);border:1px solid rgba(94,231,255,.3)}
-        .state-badge.entangled{background:rgba(255,139,208,.15);color:var(--rose);border:1px solid rgba(255,139,208,.35);box-shadow:0 0 8px rgba(255,139,208,.2)}
-        .state-badge.measured{background:rgba(255,180,84,.15);color:var(--amber);border:1px solid rgba(255,180,84,.35)}
-        .vec-readout{display:flex;justify-content:center;gap:14px;font-family:var(--font-mono);font-size:11px;color:var(--text-1);margin-top:7px}
-        .vec-readout span b{color:var(--text-0)}
-        .purity-bar{height:3px;border-radius:2px;background:var(--line);margin-top:7px;overflow:hidden}
-        .purity-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--cyan));transition:width .3s ease}
-        .chart-panel{margin-top:18px}.chart-wrap{height:200px;position:relative}
-        #loading-veil{position:fixed;inset:0;background:var(--bg-0);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:999;transition:opacity .4s ease}
-        #loading-veil .spin{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--cyan);animation:spin .9s linear infinite}
-        #loading-veil p{font-family:var(--font-mono);font-size:12px;color:var(--text-1);letter-spacing:.05em}
-        footer{text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--text-2);margin-top:30px;letter-spacing:.05em}
+        .viz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding: 0 2px
+        }
+
+        .viz-grid {
+            display: grid;
+            gap: 16px
+        }
+
+        .viz-grid.two {
+            grid-template-columns: 1fr 1fr
+        }
+
+        .viz-grid.three {
+            grid-template-columns: 1fr 1fr 1fr
+        }
+
+        @media(max-width:860px) {
+            .viz-grid.three {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        @media(max-width:540px) {
+
+            .viz-grid.three,
+            .viz-grid.two {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .sphere-card {
+            background: radial-gradient(circle at 50% 30%, #182036 0%, var(--bg-1) 70%);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center
+        }
+
+        .sphere-card canvas {
+            width: 100% !important;
+            height: 230px !important;
+            border-radius: 8px
+        }
+
+        .sphere-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 6px
+        }
+
+        .sphere-meta-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .sphere-meta .name {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 13px
+        }
+
+        .sphere-meta .name.q0 {
+            color: var(--q0)
+        }
+
+        .sphere-meta .name.q1 {
+            color: var(--q1)
+        }
+
+        .sphere-meta .name.q2 {
+            color: var(--q2)
+        }
+
+        .sphere-meta .rval {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-2)
+        }
+
+        .state-badge {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-weight: 500;
+            transition: all .25s ease;
+            align-self: flex-start
+        }
+
+        .state-badge.pure {
+            background: rgba(94, 231, 255, .1);
+            color: var(--cyan);
+            border: 1px solid rgba(94, 231, 255, .3)
+        }
+
+        .state-badge.entangled {
+            background: rgba(255, 139, 208, .15);
+            color: var(--rose);
+            border: 1px solid rgba(255, 139, 208, .35);
+            box-shadow: 0 0 8px rgba(255, 139, 208, .2)
+        }
+
+        .state-badge.measured {
+            background: rgba(255, 180, 84, .15);
+            color: var(--amber);
+            border: 1px solid rgba(255, 180, 84, .35)
+        }
+
+        .vec-readout {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-1);
+            margin-top: 7px
+        }
+
+        .vec-readout span b {
+            color: var(--text-0)
+        }
+
+        .purity-bar {
+            height: 3px;
+            border-radius: 2px;
+            background: var(--line);
+            margin-top: 7px;
+            overflow: hidden
+        }
+
+        .purity-bar i {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, var(--violet), var(--cyan));
+            transition: width .3s ease
+        }
+
+        .chart-panel {
+            margin-top: 18px
+        }
+
+        .chart-wrap {
+            height: 200px;
+            position: relative
+        }
+
+        #loading-veil {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-0);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            z-index: 999;
+            transition: opacity .4s ease
+        }
+
+        #loading-veil .spin {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2.5px solid var(--line);
+            border-top-color: var(--cyan);
+            animation: spin .9s linear infinite
+        }
+
+        #loading-veil p {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-1);
+            letter-spacing: .05em
+        }
+
+        footer {
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-2);
+            margin-top: 30px;
+            letter-spacing: .05em
+        }
+
+        /* Zoom Toolbar & Floating Control Styles */
+        .zoom-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(20, 27, 46, 0.75);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 4px 10px;
+        }
+
+        .zoom-btn {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            height: 26px;
+            padding: 0 10px;
+            border-radius: 13px;
+            border: 1px solid var(--line);
+            background: var(--rail);
+            color: var(--text-1);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            transition: all .15s ease;
+            white-space: nowrap;
+        }
+
+        .zoom-btn:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
+            background: rgba(94, 231, 255, 0.1);
+        }
+
+        .zoom-btn.active,
+        .zoom-btn.compact-btn.active {
+            border-color: var(--cyan);
+            color: var(--cyan);
+            background: rgba(94, 231, 255, 0.15);
+            box-shadow: 0 0 8px rgba(94, 231, 255, 0.25);
+        }
+
+        .zoom-val {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--cyan);
+            min-width: 44px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .floating-zoom {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 900;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(15, 21, 36, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(94, 231, 255, 0.35);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+            border-radius: 30px;
+            padding: 6px 14px;
+        }
+
+        .floating-zoom .zoom-btn {
+            height: 28px;
+            padding: 0 10px;
+        }
+
+        /* Compact View Mode Rules for fitting circuit + bloch + chart on one screen */
+        body.compact-mode header {
+            margin-bottom: 10px;
+        }
+
+        body.compact-mode header h1 {
+            font-size: 22px;
+            margin-bottom: 2px;
+        }
+
+        body.compact-mode header p {
+            display: none;
+        }
+
+        body.compact-mode .panel {
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+        }
+
+        body.compact-mode .panel-title {
+            margin-bottom: 8px;
+        }
+
+        body.compact-mode .gate-tile {
+            width: 62px;
+            height: 52px;
+            padding: 4px 6px;
+        }
+
+        body.compact-mode .gate-tile .chip {
+            width: 22px;
+            height: 22px;
+            font-size: 11px;
+        }
+
+        body.compact-mode .gate-tile .tag {
+            font-size: 9px;
+        }
+
+        body.compact-mode .init-state-panel {
+            margin-top: 8px;
+            padding: 8px 12px;
+            gap: 10px;
+        }
+
+        body.compact-mode .info-panel {
+            margin-top: 8px;
+            height: 48px;
+            padding: 6px 12px;
+        }
+
+        body.compact-mode .info-panel .info-icon {
+            width: 28px;
+            height: 28px;
+            font-size: 13px;
+        }
+
+        body.compact-mode .preset-row {
+            margin-top: 8px;
+        }
+
+        body.compact-mode .preset-btn {
+            padding: 4px 10px;
+            font-size: 11px;
+        }
+
+        body.compact-mode .circuit {
+            margin-top: 10px;
+        }
+
+        body.compact-mode .cell {
+            width: 40px;
+            height: 40px;
+            font-size: 12px;
+        }
+
+        body.compact-mode .timeline-row {
+            margin-top: 8px;
+        }
+
+        body.compact-mode .viz-header {
+            margin-bottom: 4px;
+        }
+
+        body.compact-mode .sphere-card {
+            padding: 8px 10px;
+        }
+
+        body.compact-mode .sphere-card canvas {
+            height: 155px !important;
+        }
+
+        body.compact-mode .vec-readout {
+            margin-top: 4px;
+            font-size: 10px;
+        }
+
+        body.compact-mode .chart-panel {
+            margin-top: 10px;
+        }
+
+        body.compact-mode .chart-wrap {
+            height: 135px !important;
+        }
+
+        body.compact-mode footer {
+            margin-top: 14px;
+            font-size: 10px;
+        }
     </style>
 </head>
 
@@ -162,17 +1247,38 @@
         </header>
 
         <div class="mode-bar">
-            <button class="mode-btn active" id="btn2q" onclick="setMode(2)">⚛️ 2量子ビット</button>
-            <button class="mode-btn" id="btn3q" onclick="setMode(3)">🔬 3量子ビット</button>
+            <div class="mode-group">
+                <button class="mode-btn active" id="btn2q" onclick="setMode(2)">⚛️ 2量子ビット</button>
+                <button class="mode-btn" id="btn3q" onclick="setMode(3)">🔬 3量子ビット</button>
+            </div>
+            <div class="zoom-toolbar">
+                <button class="zoom-btn" onclick="zoomOut()" title="ズームアウト (Ctrl + ホイール下)">🔍 -</button>
+                <span class="zoom-val zoom-val-text">100%</span>
+                <button class="zoom-btn" onclick="zoomIn()" title="ズームイン (Ctrl + ホイール上)">🔍 +</button>
+                <button class="zoom-btn" onclick="fitToScreen()" title="回路・Bloch球・確率分布がスクロールなしで一画面に収まるよう自動調整">🎯
+                    画面にフィット</button>
+                <button class="zoom-btn compact-btn" onclick="toggleCompactMode()" title="余白・要素サイズを引き締めて同時に見やすく切り替え">📐
+                    コンパクト表示</button>
+                <button class="zoom-btn" onclick="resetZoom()" title="倍率を100%に戻す">↺ 100%</button>
+            </div>
         </div>
 
         <section class="panel">
             <div class="panel-title">GATE PALETTE <b id="modeLabel">2量子ビット回路 — ドラッグ or タップで配置</b></div>
             <div class="palette">
-                <div class="gate-tile h" draggable="true" data-gate="H" ondragstart="onTileDragStart(event,'H')" onclick="armGate('H')" onmouseenter="showGateInfo('H')" onmouseleave="onTileMouseLeave()"><span class="chip">H</span><span class="tag">Hadamard</span></div>
-                <div class="gate-tile x" draggable="true" data-gate="X" ondragstart="onTileDragStart(event,'X')" onclick="armGate('X')" onmouseenter="showGateInfo('X')" onmouseleave="onTileMouseLeave()"><span class="chip">X</span><span class="tag">Pauli-X</span></div>
-                <div class="gate-tile z" draggable="true" data-gate="Z" ondragstart="onTileDragStart(event,'Z')" onclick="armGate('Z')" onmouseenter="showGateInfo('Z')" onmouseleave="onTileMouseLeave()"><span class="chip">Z</span><span class="tag">Pauli-Z</span></div>
-                <div class="gate-tile cnot" draggable="true" data-gate="CNOT" ondragstart="onTileDragStart(event,'CNOT')" onclick="armGate('CNOT')" onmouseenter="showGateInfo('CNOT')" onmouseleave="onTileMouseLeave()"><span class="chip">⊕</span><span class="tag">CNOT</span></div>
+                <div class="gate-tile h" draggable="true" data-gate="H" ondragstart="onTileDragStart(event,'H')"
+                    onclick="armGate('H')" onmouseenter="showGateInfo('H')" onmouseleave="onTileMouseLeave()"><span
+                        class="chip">H</span><span class="tag">Hadamard</span></div>
+                <div class="gate-tile x" draggable="true" data-gate="X" ondragstart="onTileDragStart(event,'X')"
+                    onclick="armGate('X')" onmouseenter="showGateInfo('X')" onmouseleave="onTileMouseLeave()"><span
+                        class="chip">X</span><span class="tag">Pauli-X</span></div>
+                <div class="gate-tile z" draggable="true" data-gate="Z" ondragstart="onTileDragStart(event,'Z')"
+                    onclick="armGate('Z')" onmouseenter="showGateInfo('Z')" onmouseleave="onTileMouseLeave()"><span
+                        class="chip">Z</span><span class="tag">Pauli-Z</span></div>
+                <div class="gate-tile cnot" draggable="true" data-gate="CNOT"
+                    ondragstart="onTileDragStart(event,'CNOT')" onclick="armGate('CNOT')"
+                    onmouseenter="showGateInfo('CNOT')" onmouseleave="onTileMouseLeave()"><span
+                        class="chip">⊕</span><span class="tag">CNOT</span></div>
                 <div class="sep"></div>
                 <button class="ghost-btn" onclick="undoGate()">1つ戻す</button>
                 <button class="ghost-btn" onclick="resetCircuit()">リセット</button>
@@ -182,7 +1288,8 @@
                 <span class="isp-title">🎯 Q0 初期状態</span>
                 <div class="slider-group">
                     <label>θ:</label>
-                    <input type="range" id="sliderTheta" min="0" max="314" value="0" step="1" oninput="updateInitState()">
+                    <input type="range" id="sliderTheta" min="0" max="314" value="0" step="1"
+                        oninput="updateInitState()">
                     <span class="val" id="valTheta">0°</span>
                 </div>
                 <div class="slider-group">
@@ -205,10 +1312,12 @@
             </div>
 
             <div class="preset-row">
-                <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-2);align-self:center">プリセット:</span>
+                <span
+                    style="font-family:var(--font-mono);font-size:11px;color:var(--text-2);align-self:center">プリセット:</span>
                 <button class="preset-btn teleport" onclick="loadTeleportPreset()">🚀 量子テレポーテーション（測定あり）</button>
                 <button class="preset-btn" onclick="loadPreset('bell')">⚛️ ベル状態</button>
-                <button class="preset-btn" id="ghzBtn" onclick="loadPreset('ghz')" style="display:none">🌀 GHZ状態</button>
+                <button class="preset-btn" id="ghzBtn" onclick="loadPreset('ghz')" style="display:none">🌀
+                    GHZ状態</button>
             </div>
 
             <div class="meas-mode-row" id="measModeRow" style="display:none">
@@ -249,34 +1358,41 @@
 
         <div class="viz-header">
             <div class="panel-title" style="margin-bottom:0">BLOCH SPHERES <b id="blochLabel">各量子ビットの状態ベクトル</b></div>
-            <button class="ghost-btn" id="autoRotateBtn" onclick="toggleAutoRotate()" style="padding:4px 10px;font-size:11px">🔄 自動回転: ON</button>
+            <button class="ghost-btn" id="autoRotateBtn" onclick="toggleAutoRotate()"
+                style="padding:4px 10px;font-size:11px">🔄 自動回転: ON</button>
         </div>
         <section class="viz-grid two" id="vizGrid">
             <div class="sphere-card" id="card0">
                 <div class="sphere-meta">
-                    <div class="sphere-meta-header"><span class="name q0" id="qname0">Qubit 0</span><span class="rval" id="rval0">r = 1.000</span></div>
+                    <div class="sphere-meta-header"><span class="name q0" id="qname0">Qubit 0</span><span class="rval"
+                            id="rval0">r = 1.000</span></div>
                     <span class="state-badge pure" id="badge0">純粋状態（非エンタングル）</span>
                 </div>
                 <canvas id="canvas0"></canvas>
-                <div class="vec-readout"><span>x <b id="x0">0.000</b></span><span>y <b id="y0">0.000</b></span><span>z <b id="z0">1.000</b></span></div>
+                <div class="vec-readout"><span>x <b id="x0">0.000</b></span><span>y <b id="y0">0.000</b></span><span>z
+                        <b id="z0">1.000</b></span></div>
                 <div class="purity-bar"><i id="pbar0" style="width:100%"></i></div>
             </div>
             <div class="sphere-card" id="card1">
                 <div class="sphere-meta">
-                    <div class="sphere-meta-header"><span class="name q1" id="qname1">Qubit 1</span><span class="rval" id="rval1">r = 1.000</span></div>
+                    <div class="sphere-meta-header"><span class="name q1" id="qname1">Qubit 1</span><span class="rval"
+                            id="rval1">r = 1.000</span></div>
                     <span class="state-badge pure" id="badge1">純粋状態（非エンタングル）</span>
                 </div>
                 <canvas id="canvas1"></canvas>
-                <div class="vec-readout"><span>x <b id="x1">0.000</b></span><span>y <b id="y1">0.000</b></span><span>z <b id="z1">1.000</b></span></div>
+                <div class="vec-readout"><span>x <b id="x1">0.000</b></span><span>y <b id="y1">0.000</b></span><span>z
+                        <b id="z1">1.000</b></span></div>
                 <div class="purity-bar"><i id="pbar1" style="width:100%"></i></div>
             </div>
             <div class="sphere-card" id="card2" style="display:none">
                 <div class="sphere-meta">
-                    <div class="sphere-meta-header"><span class="name q2" id="qname2">Qubit 2 (Bob受信)</span><span class="rval" id="rval2">r = 1.000</span></div>
+                    <div class="sphere-meta-header"><span class="name q2" id="qname2">Qubit 2 (Bob受信)</span><span
+                            class="rval" id="rval2">r = 1.000</span></div>
                     <span class="state-badge pure" id="badge2">純粋状態（非エンタングル）</span>
                 </div>
                 <canvas id="canvas2"></canvas>
-                <div class="vec-readout"><span>x <b id="x2">0.000</b></span><span>y <b id="y2">0.000</b></span><span>z <b id="z2">1.000</b></span></div>
+                <div class="vec-readout"><span>x <b id="x2">0.000</b></span><span>y <b id="y2">0.000</b></span><span>z
+                        <b id="z2">1.000</b></span></div>
                 <div class="purity-bar"><i id="pbar2" style="width:100%"></i></div>
             </div>
         </section>
@@ -286,7 +1402,17 @@
             <div class="chart-wrap"><canvas id="probChart"></canvas></div>
         </section>
 
-        <footer>ρ=|ψ⟩⟨ψ| · Tr_B(ρ)/Tr_A(ρ) · x,y,z=Tr(ρσ) · テレポーテーション: ベル測定+古典通信+条件付き補正 — NumPy/Pyodide | made by maple</footer>
+        <footer>ρ=|ψ⟩⟨ψ| · Tr_B(ρ)/Tr_A(ρ) · x,y,z=Tr(ρσ) · テレポーテーション: ベル測定+古典通信+条件付き補正 — NumPy/Pyodide | made by maple
+        </footer>
+    </div>
+
+    <!-- Floating Zoom Controller -->
+    <div class="floating-zoom">
+        <button class="zoom-btn" onclick="zoomOut()" title="ズームアウト">🔍 -</button>
+        <span class="zoom-val zoom-val-text">100%</span>
+        <button class="zoom-btn" onclick="zoomIn()" title="ズームイン">🔍 +</button>
+        <button class="zoom-btn" onclick="fitToScreen()" title="画面全体フィット">🎯 フィット</button>
+        <button class="zoom-btn compact-btn" onclick="toggleCompactMode()" title="コンパクトモード">📐</button>
     </div>
 
     <py-config>
@@ -294,31 +1420,51 @@
     </py-config>
 
     <script type="py">
+# ==============================================================================
+# 量子計算バックエンドエンジン (PyScript / NumPy)
+# 
+# 役割: 
+#   1. 量子状態ベクトル |ψ⟩ の計算およびユニタリ変換（量子ゲート適用）
+#   2. 各量子ビットの縮約密度行列 (Partial Trace) と Bloch ベクトルの算出
+#   3. 量子テレポーテーションプロトコルのシミュレーション（波束の収縮・古典補正処理）
+#   4. JavaScript フロントエンドとのシームレスな通信ブリッジ (JSONデータ転送)
+# ==============================================================================
+
 import numpy as np
 import json
 import js
 
+# ------------------------------------------------------------------------------
+# 1. 基本量子ゲート・演算子行列の定義
+# ------------------------------------------------------------------------------
+# 1量子ビット単位行列 (Identity)
 I2 = np.eye(2, dtype=complex)
+# アダマールゲート (Hadamard Gate): |0⟩ -> (|0⟩+|1⟩)/√2
 Hm = (1/np.sqrt(2)) * np.array([[1,1],[1,-1]], dtype=complex)
+# パウリ X ゲート (NOT Gate): 比率反転
 Xm = np.array([[0,1],[1,0]], dtype=complex)
+# パウリ Y ゲート
 Ym = np.array([[0,-1j],[1j,0]], dtype=complex)
+# パウリ Z ゲート (Phase Shift Gate): 位相反転
 Zm = np.array([[1,0],[0,-1]], dtype=complex)
+
+# 測定・射影演算子 (|0⟩⟨0| および |1⟩⟨1|)
 P0 = np.array([[1,0],[0,0]], dtype=complex)
 P1 = np.array([[0,0],[0,1]], dtype=complex)
 
+# ------------------------------------------------------------------------------
+# 2. 演算子・行列の自動生成（テンソル積 kron）
+# ------------------------------------------------------------------------------
+
 def cnot_matrix_2q(control, target):
+    """2量子ビット用の CNOT ゲート演算子行列 (4x4) を生成"""
     if control == 0:
         return np.kron(P0, I2) + np.kron(P1, Xm)
     else:
         return np.kron(I2, P0) + np.kron(Xm, P1)
 
-def partial_trace_B(rho):
-    return np.einsum('abcb->ac', rho.reshape(2,2,2,2))
-
-def partial_trace_A(rho):
-    return np.einsum('abad->bd', rho.reshape(2,2,2,2))
-
 def cnot_3qubit(control, target):
+    """3量子ビット用の CNOT ゲート演算子行列 (8x8) を生成"""
     other = [q for q in [0,1,2] if q != control and q != target][0]
     def make_op(oc, ot):
         ops = [None,None,None]; ops[control]=oc; ops[target]=ot; ops[other]=I2
@@ -326,21 +1472,47 @@ def cnot_3qubit(control, target):
     return make_op(P0,I2) + make_op(P1,Xm)
 
 def single_3qubit(gate, target):
+    """3量子ビット空間における特定の1量子ビットに対する単一ゲート適用演算子 (8x8)"""
     ops = [I2,I2,I2]; ops[target]=gate
     return np.kron(np.kron(ops[0],ops[1]),ops[2])
 
+# ------------------------------------------------------------------------------
+# 3. 密度行列と部分トレース (Partial Trace & Reduced Density Matrix)
+#    - エンタングル状態でも各量子ビット独立の Bloch 座標 (x, y, z) を算出する
+# ------------------------------------------------------------------------------
+
+def partial_trace_B(rho):
+    """2量子ビット密度行列 rho (4x4) から Qubit 1 を追放し、Qubit 0 の縮約密度行列 (2x2) を計算"""
+    return np.einsum('abcb->ac', rho.reshape(2,2,2,2))
+
+def partial_trace_A(rho):
+    """2量子ビット密度行列 rho (4x4) から Qubit 0 を追放し、Qubit 1 の縮約密度行列 (2x2) を計算"""
+    return np.einsum('abad->bd', rho.reshape(2,2,2,2))
+
 def get_reduced_rho(rho, q):
+    """3量子ビット密度行列 rho (8x8) から指定量子ビット q 以外の2つをトレースアウト"""
     r6 = rho.reshape(2,2,2,2,2,2)
     if q==0: return np.einsum('ijkajk->ia', r6)
     if q==1: return np.einsum('ijkibk->jb', r6)
     return np.einsum('ijkijc->kc', r6)
 
 def bloch_vector(rho2):
-    x=float(np.real(np.trace(rho2@Xm))); y=float(np.real(np.trace(rho2@Ym))); z=float(np.real(np.trace(rho2@Zm)))
+    """
+    縮約密度行列 rho2 (2x2) から Bloch 球上の座標 Vector(x, y, z) と半径 r (純粋度/混合度) を求める
+    x = Tr(rho * X),  y = Tr(rho * Y),  z = Tr(rho * Z)
+    """
+    x=float(np.real(np.trace(rho2@Xm)))
+    y=float(np.real(np.trace(rho2@Ym)))
+    z=float(np.real(np.trace(rho2@Zm)))
     r=min(float(np.sqrt(x*x+y*y+z*z)),1.0)
     return {"x":round(x,6),"y":round(y,6),"z":round(z,6),"r":round(r,6)}
 
+# ------------------------------------------------------------------------------
+# 4. 確率分布とシミュレーションステップ出力の補助関数
+# ------------------------------------------------------------------------------
+
 def normalize_probs(probs, lbs):
+    """確率振幅の自乗和が正確に 1.0 になるよう数値誤差を正規化"""
     p = np.maximum(probs, 0.0)
     tot = float(np.sum(p))
     if tot > 1e-12: p = p / tot
@@ -353,7 +1525,9 @@ def normalize_probs(probs, lbs):
 
 def make_step_2q(idx, psi, label, meas=None):
     rho=np.outer(psi,np.conj(psi)); probs=np.clip(np.real(np.diag(rho)),0,1)
-    s={"step":idx,"label":label,"q0":bloch_vector(partial_trace_B(rho)),"q1":bloch_vector(partial_trace_A(rho)),
+    s={"step":idx,"label":label,
+        "q0":bloch_vector(partial_trace_B(rho)),
+        "q1":bloch_vector(partial_trace_A(rho)),
        "probabilities":normalize_probs(probs,["00","01","10","11"])}
     if meas: s["measurement"]=meas
     return s
@@ -361,8 +1535,11 @@ def make_step_2q(idx, psi, label, meas=None):
 def make_step_3q(idx, psi, label, meas=None):
     rho=np.outer(psi,np.conj(psi)); probs=np.clip(np.real(np.diag(rho)),0,1)
     lbs=["000","001","010","011","100","101","110","111"]
-    s={"step":idx,"label":label,"q0":bloch_vector(get_reduced_rho(rho,0)),"q1":bloch_vector(get_reduced_rho(rho,1)),"q2":bloch_vector(get_reduced_rho(rho,2)),
-       "probabilities":normalize_probs(probs,lbs)}
+    s={"step":idx,"label":label,
+        "q0":bloch_vector(get_reduced_rho(rho,0)),
+        "q1":bloch_vector(get_reduced_rho(rho,1)),
+        "q2":bloch_vector(get_reduced_rho(rho,2)),
+        "probabilities":normalize_probs(probs,lbs)}
     if meas: s["measurement"]=meas
     return s
 
@@ -379,12 +1556,18 @@ def get_gate_matrix(t):
     return I2
 
 def make_init_2q(theta, phi):
+    """|ψ⟩ = cos(θ/2)|0⟩ + e^(iφ)sin(θ/2)|1⟩ で Q0 を初期化"""
     c=np.cos(theta/2); s=np.sin(theta/2)*np.exp(1j*phi)
     return np.array([c,0,s,0], dtype=complex)
 
 def make_init_3q(theta, phi):
+    """|ψ⟩ = cos(θ/2)|0⟩ + e^(iφ)sin(θ/2)|1⟩ で Q0 を初期化"""
     c=np.cos(theta/2); s=np.sin(theta/2)*np.exp(1j*phi)
     return np.array([c,0,0,0,s,0,0,0], dtype=complex)
+
+# ------------------------------------------------------------------------------
+# 5. 回路計算メイン処理（エントリポイント）
+# ------------------------------------------------------------------------------
 
 def compute_circuit_2q(cols_js, theta_rad, phi_rad):
     try: cols=cols_js.to_py()
@@ -406,6 +1589,7 @@ def compute_circuit_2q(cols_js, theta_rad, phi_rad):
     return json.dumps(steps)
 
 def compute_circuit_3q(cols_js, theta_rad, phi_rad):
+    """JavaScriptから渡された 3量子ビット回路オブジェクトを読み込んで各ステップを逐次計算"""
     try: cols=cols_js.to_py()
     except: cols=cols_js
     psi=make_init_3q(float(theta_rad),float(phi_rad))
@@ -424,28 +1608,44 @@ def compute_circuit_3q(cols_js, theta_rad, phi_rad):
         psi=mat@psi; steps.append(make_step_3q(len(steps),psi,lbl or "ゲート適用"))
     return json.dumps(steps)
 
+# ------------------------------------------------------------------------------
+# 6. 量子テレポーテーション・専用シミュレータ
+# ------------------------------------------------------------------------------
+
 def teleport_simulate(theta, phi, meas_mode="random"):
+    """
+    量子テレポーテーションプロトコルのシミュレーション:
+    [Step 1] Aliceが送信したい未知の量子状態 |ψ⟩ を Q0 に準備
+    [Step 2-3] Q1 と Q2 の間にベル状態 (|00⟩+|11⟩)/√2 を作成（もつれ生成）
+    [Step 4-5] Alice 側で Q0 と Q1 に対してベル測定を実行
+    [Step 6] ベル測定による波動関数の収縮 (条件付き射影) と測定結果 (m0, m1) の確定
+    [Step 7-8] 古典通信で Bob (Q2) に測定結果を送信し、結果に応じて X, Z 補正ゲートを適用
+    """
     theta=float(theta); phi=float(phi)
     psi=np.array([1,0,0,0,0,0,0,0],dtype=complex)
     steps=[make_step_3q(0,psi,"初期状態 |000⟩")]
 
+    # 1. 送信状態 |ψ⟩ の設定
     c=np.cos(theta/2); s=np.sin(theta/2)*np.exp(1j*phi)
     psi=np.array([c,0,0,0,s,0,0,0],dtype=complex)
     tdeg=round(theta*180/np.pi); pdeg=round(phi*180/np.pi)
     steps.append(make_step_3q(len(steps),psi,f"Q0を |ψ⟩ に初期化 (θ={tdeg}°, φ={pdeg}°)"))
 
+    # 2. ベル対生成 (Q1-Q2)
     psi=single_3qubit(Hm,1)@psi
     steps.append(make_step_3q(len(steps),psi,"ベル対生成: H on Q1"))
 
     psi=cnot_3qubit(1,2)@psi
     steps.append(make_step_3q(len(steps),psi,"ベル対生成: CNOT Q1→Q2"))
 
+    # 3. Alice 側のベル測定前処理
     psi=cnot_3qubit(0,1)@psi
     steps.append(make_step_3q(len(steps),psi,"ベル測定: CNOT Q0→Q1"))
 
     psi=single_3qubit(Hm,0)@psi
     steps.append(make_step_3q(len(steps),psi,"ベル測定: H on Q0"))
 
+    # 4. 確率的測定（波束の収縮処理）
     probs_full=np.clip(np.real(np.abs(psi)**2),0,1)
     pair_probs=np.zeros(4)
     for i in range(8):
@@ -460,6 +1660,7 @@ def teleport_simulate(theta, phi, meas_mode="random"):
 
     m0=(outcome>>1)&1; m1=outcome&1
 
+    # 測定結果 m0, m1 による状態射影
     proj=np.zeros(8,dtype=complex)
     for i in range(8):
         if ((i>>2)&1)==m0 and ((i>>1)&1)==m1: proj[i]=psi[i]
@@ -469,6 +1670,7 @@ def teleport_simulate(theta, phi, meas_mode="random"):
     meas_info={"m0":m0,"m1":m1,"prob":round(float(pair_probs[outcome]),4),"mode":meas_mode}
     steps.append(make_step_3q(len(steps),psi_c,f"📏 ベル測定（条件付き射影）: m0={m0}, m1={m1}",meas_info))
 
+    # 5. 古典通信と条件付き量子ゲート補正 (Bob の Q2 に対して適用)
     psi_c=single_3qubit(Xm,2)@psi_c if m1==1 else psi_c
     steps.append(make_step_3q(len(steps),psi_c,f"📡 古典通信+補正: {'X on Q2' if m1==1 else '補正なし'} (m1={m1})",meas_info))
 
@@ -477,9 +1679,13 @@ def teleport_simulate(theta, phi, meas_mode="random"):
 
     return json.dumps(steps)
 
+# ------------------------------------------------------------------------------
+# 7. JavaScript グローバル空間への関数バインド (ブリッジ)
+# ------------------------------------------------------------------------------
 js.computeCircuit2Q = compute_circuit_2q
 js.computeCircuit3Q = compute_circuit_3q
 js.teleportSimulate = teleport_simulate
+# Python環境の初期化完了イベントを発行
 js.document.dispatchEvent(js.Event.new("pyready"))
     </script>
 
@@ -487,6 +1693,62 @@ js.document.dispatchEvent(js.Event.new("pyready"))
         let currentMode = 2, grid = [], steps = [], engineReady = false;
         let playTimer = null, armedGate = null, isTeleportMode = false;
         const MIN_COLS = 6, MAX_COLS = 16;
+
+        // Zoom & Layout Controller State
+        let currentZoom = 1.0;
+        let isCompactMode = false;
+
+        function setZoom(val) {
+            currentZoom = Math.min(Math.max(val, 0.4), 1.6);
+            const wrap = document.querySelector('.wrap');
+            if (wrap) {
+                wrap.style.transform = `scale(${currentZoom})`;
+                const unscaledHeight = wrap.offsetHeight;
+                const scaledHeight = unscaledHeight * currentZoom;
+                document.body.style.minHeight = (scaledHeight + 80) + 'px';
+            }
+            document.querySelectorAll('.zoom-val-text').forEach(el => {
+                el.textContent = Math.round(currentZoom * 100) + '%';
+            });
+            window.dispatchEvent(new Event('resize'));
+        }
+
+        function zoomIn() { setZoom(currentZoom + 0.1); }
+        function zoomOut() { setZoom(currentZoom - 0.1); }
+        function resetZoom() { setZoom(1.0); }
+
+        function fitToScreen() {
+            const wrap = document.querySelector('.wrap');
+            if (!wrap) return;
+            wrap.style.transform = 'scale(1)';
+            const wrapHeight = wrap.offsetHeight || wrap.scrollHeight;
+            const availableHeight = window.innerHeight - 40;
+            if (wrapHeight > 0) {
+                let targetScale = availableHeight / wrapHeight;
+                targetScale = Math.min(Math.max(targetScale, 0.42), 1.0);
+                setZoom(targetScale);
+            }
+        }
+
+        function toggleCompactMode() {
+            isCompactMode = !isCompactMode;
+            document.body.classList.toggle('compact-mode', isCompactMode);
+            document.querySelectorAll('.compact-btn').forEach(btn => {
+                btn.classList.toggle('active', isCompactMode);
+            });
+            setTimeout(() => {
+                fitToScreen();
+                window.dispatchEvent(new Event('resize'));
+            }, 60);
+        }
+
+        document.addEventListener('wheel', (e) => {
+            if (e.ctrlKey) {
+                e.preventDefault();
+                if (e.deltaY < 0) zoomIn();
+                else zoomOut();
+            }
+        }, { passive: false });
 
         resetGrid(); renderGrid();
 
@@ -499,42 +1761,42 @@ js.document.dispatchEvent(js.Event.new("pyready"))
 
         function setMode(n) {
             currentMode = n; isTeleportMode = false;
-            document.getElementById('btn2q').classList.toggle('active', n===2);
-            document.getElementById('btn3q').classList.toggle('active', n===3);
-            document.getElementById('modeLabel').textContent = n===2 ? '2量子ビット回路 — ドラッグ or タップで配置' : '3量子ビット回路 — ドラッグ or タップで配置';
-            document.getElementById('card2').style.display = n===3 ? '' : 'none';
-            document.getElementById('vizGrid').className = 'viz-grid ' + (n===2 ? 'two' : 'three');
-            document.getElementById('ghzBtn').style.display = n===3 ? '' : 'none';
-            document.getElementById('blochLabel').textContent = n===2 ? '各量子ビットの状態ベクトル' : 'Q0 (Alice送信), Q1 (媒介), Q2 (Bob受信)';
-            document.getElementById('qname0').textContent = n===3 ? 'Qubit 0 (Alice送信)' : 'Qubit 0';
-            document.getElementById('qname1').textContent = n===3 ? 'Qubit 1 (もつれ媒介)' : 'Qubit 1';
+            document.getElementById('btn2q').classList.toggle('active', n === 2);
+            document.getElementById('btn3q').classList.toggle('active', n === 3);
+            document.getElementById('modeLabel').textContent = n === 2 ? '2量子ビット回路 — ドラッグ or タップで配置' : '3量子ビット回路 — ドラッグ or タップで配置';
+            document.getElementById('card2').style.display = n === 3 ? '' : 'none';
+            document.getElementById('vizGrid').className = 'viz-grid ' + (n === 2 ? 'two' : 'three');
+            document.getElementById('ghzBtn').style.display = n === 3 ? '' : 'none';
+            document.getElementById('blochLabel').textContent = n === 2 ? '各量子ビットの状態ベクトル' : 'Q0 (Alice送信), Q1 (媒介), Q2 (Bob受信)';
+            document.getElementById('qname0').textContent = n === 3 ? 'Qubit 0 (Alice送信)' : 'Qubit 0';
+            document.getElementById('qname1').textContent = n === 3 ? 'Qubit 1 (もつれ媒介)' : 'Qubit 1';
             document.getElementById('measModeRow').style.display = 'none';
             document.getElementById('measBanner').classList.remove('visible');
-            document.getElementById('chartTitle').textContent = n===2 ? '|00⟩ |01⟩ |10⟩ |11⟩ の観測確率' : '|000⟩ 〜 |111⟩ 観測確率分布';
+            document.getElementById('chartTitle').textContent = n === 2 ? '|00⟩ |01⟩ |10⟩ |11⟩ の観測確率' : '|000⟩ 〜 |111⟩ 観測確率分布';
             if (probChart) {
-                probChart.data.labels = n===2 ? ['|00⟩','|01⟩','|10⟩','|11⟩'] : ['|000⟩','|001⟩','|010⟩','|011⟩','|100⟩','|101⟩','|110⟩','|111⟩'];
-                probChart.data.datasets[0].data = n===2 ? [1,0,0,0] : [1,0,0,0,0,0,0,0];
-                probChart.data.datasets[0].backgroundColor = n===2 ? ['#5ee7ff','#9b7dff','#ffb454','#ff8bd0'] : ['#5ee7ff','#9b7dff','#ffb454','#ff8bd0','#53e09c','#a78bfa','#fb923c','#38bdf8'];
+                probChart.data.labels = n === 2 ? ['|00⟩', '|01⟩', '|10⟩', '|11⟩'] : ['|000⟩', '|001⟩', '|010⟩', '|011⟩', '|100⟩', '|101⟩', '|110⟩', '|111⟩'];
+                probChart.data.datasets[0].data = n === 2 ? [1, 0, 0, 0] : [1, 0, 0, 0, 0, 0, 0, 0];
+                probChart.data.datasets[0].backgroundColor = n === 2 ? ['#5ee7ff', '#9b7dff', '#ffb454', '#ff8bd0'] : ['#5ee7ff', '#9b7dff', '#ffb454', '#ff8bd0', '#53e09c', '#a78bfa', '#fb923c', '#38bdf8'];
                 probChart.update();
             }
             resetGrid(); renderGrid(); recompute(false);
         }
 
         function resetGrid() {
-            const e = () => currentMode===2 ? {q0:null,q1:null,cnot:null} : {q0:null,q1:null,q2:null,cnot:null};
-            grid = Array.from({length:MIN_COLS}, e);
+            const e = () => currentMode === 2 ? { q0: null, q1: null, cnot: null } : { q0: null, q1: null, q2: null, cnot: null };
+            grid = Array.from({ length: MIN_COLS }, e);
         }
 
-        function getTheta() { return parseInt(document.getElementById('sliderTheta').value,10)/100; }
-        function getPhi()   { return parseInt(document.getElementById('sliderPhi').value,10)/100; }
+        function getTheta() { return parseInt(document.getElementById('sliderTheta').value, 10) / 100; }
+        function getPhi() { return parseInt(document.getElementById('sliderPhi').value, 10) / 100; }
 
         function updateInitState() {
-            const theta=getTheta(), phi=getPhi();
-            document.getElementById('valTheta').textContent = (theta*180/Math.PI).toFixed(0)+'°';
-            document.getElementById('valPhi').textContent   = (phi*180/Math.PI).toFixed(0)+'°';
-            const c=Math.cos(theta/2).toFixed(3), s=Math.sin(theta/2).toFixed(3);
-            const pdeg=(phi*180/Math.PI).toFixed(0);
-            document.getElementById('stateFormula').textContent = phi===0
+            const theta = getTheta(), phi = getPhi();
+            document.getElementById('valTheta').textContent = (theta * 180 / Math.PI).toFixed(0) + '°';
+            document.getElementById('valPhi').textContent = (phi * 180 / Math.PI).toFixed(0) + '°';
+            const c = Math.cos(theta / 2).toFixed(3), s = Math.sin(theta / 2).toFixed(3);
+            const pdeg = (phi * 180 / Math.PI).toFixed(0);
+            document.getElementById('stateFormula').textContent = phi === 0
                 ? `|ψ⟩ = ${c}|0⟩ + ${s}|1⟩`
                 : `|ψ⟩ = ${c}|0⟩ + e^{i${pdeg}°}·${s}|1⟩`;
             if (!isTeleportMode) recompute(true);
@@ -578,12 +1840,12 @@ js.document.dispatchEvent(js.Event.new("pyready"))
             if (!info) return;
             const panel = document.getElementById('infoPanel');
             panel.style.setProperty('--info-color', `var(${info.varColor})`);
-            
+
             document.getElementById('infoIcon').textContent = type === 'CNOT' ? '⊕' : (type === 'M' ? '📏' : type);
             document.getElementById('infoIcon').style.color = `var(${info.varColor})`;
             document.getElementById('infoName').innerHTML = `<span style="color:var(${info.varColor})">${info.name}</span>`;
             document.getElementById('infoDesc').textContent = info.desc;
-            
+
             const matEl = document.getElementById('infoMatrix');
             if (info.matrix) {
                 matEl.textContent = info.matrix;
@@ -613,65 +1875,65 @@ js.document.dispatchEvent(js.Event.new("pyready"))
         }
 
         function armGate(type) {
-            armedGate = (armedGate===type) ? null : type;
-            document.querySelectorAll('.gate-tile').forEach(el => el.classList.toggle('armed', el.dataset.gate===armedGate));
+            armedGate = (armedGate === type) ? null : type;
+            document.querySelectorAll('.gate-tile').forEach(el => el.classList.toggle('armed', el.dataset.gate === armedGate));
             if (armedGate) showGateInfo(armedGate);
             else resetGateInfo();
         }
         function onTileDragStart(ev, type) {
             ev.dataTransfer.setData('text/plain', type);
-            ev.dataTransfer.effectAllowed='copy';
+            ev.dataTransfer.effectAllowed = 'copy';
             showGateInfo(type);
         }
 
         function placeGate(col, row, type) {
             if (!grid[col]) return;
-            isTeleportMode=false; document.getElementById('measModeRow').style.display='none';
-            if (type==='CNOT') {
-                if (currentMode===2) { grid[col].q0=null; grid[col].q1=null; grid[col].cnot=row===0?{control:0,target:1}:{control:1,target:0}; }
-                else { const t=(row+1)%3; grid[col].q0=null; grid[col].q1=null; grid[col].q2=null; grid[col].cnot={control:row,target:t}; }
+            isTeleportMode = false; document.getElementById('measModeRow').style.display = 'none';
+            if (type === 'CNOT') {
+                if (currentMode === 2) { grid[col].q0 = null; grid[col].q1 = null; grid[col].cnot = row === 0 ? { control: 0, target: 1 } : { control: 1, target: 0 }; }
+                else { const t = (row + 1) % 3; grid[col].q0 = null; grid[col].q1 = null; grid[col].q2 = null; grid[col].cnot = { control: row, target: t }; }
             } else {
-                grid[col].cnot=null;
-                const keys=currentMode===2?['q0','q1']:['q0','q1','q2'];
-                grid[col][keys[row]]={type};
+                grid[col].cnot = null;
+                const keys = currentMode === 2 ? ['q0', 'q1'] : ['q0', 'q1', 'q2'];
+                grid[col][keys[row]] = { type };
             }
             showGateInfo(type);
             renderGrid(); recompute(true);
         }
 
         function clearCol(col) {
-            grid[col]=currentMode===2?{q0:null,q1:null,cnot:null}:{q0:null,q1:null,q2:null,cnot:null};
+            grid[col] = currentMode === 2 ? { q0: null, q1: null, cnot: null } : { q0: null, q1: null, q2: null, cnot: null };
             renderGrid(); recompute(true);
         }
         function flipCnot(col) {
-            if (!grid[col]||!grid[col].cnot) return;
-            const c=grid[col].cnot; grid[col].cnot={control:c.target,target:c.control};
+            if (!grid[col] || !grid[col].cnot) return;
+            const c = grid[col].cnot; grid[col].cnot = { control: c.target, target: c.control };
             renderGrid(); recompute(true);
         }
         function onCellClick(col, row) {
-            const g=grid[col];
-            if (g.cnot) { armedGate?placeGate(col,row,armedGate):flipCnot(col); return; }
-            const keys=currentMode===2?['q0','q1']:['q0','q1','q2'];
-            if (g[keys[row]]) { armedGate?placeGate(col,row,armedGate):clearCol(col); return; }
-            if (armedGate) placeGate(col,row,armedGate);
+            const g = grid[col];
+            if (g.cnot) { armedGate ? placeGate(col, row, armedGate) : flipCnot(col); return; }
+            const keys = currentMode === 2 ? ['q0', 'q1'] : ['q0', 'q1', 'q2'];
+            if (g[keys[row]]) { armedGate ? placeGate(col, row, armedGate) : clearCol(col); return; }
+            if (armedGate) placeGate(col, row, armedGate);
         }
         function addColumn() {
-            if (grid.length>=MAX_COLS) return;
-            grid.push(currentMode===2?{q0:null,q1:null,cnot:null}:{q0:null,q1:null,q2:null,cnot:null});
+            if (grid.length >= MAX_COLS) return;
+            grid.push(currentMode === 2 ? { q0: null, q1: null, cnot: null } : { q0: null, q1: null, q2: null, cnot: null });
             renderGrid();
         }
         function undoGate() {
-            const keys=currentMode===2?['q0','q1','cnot']:['q0','q1','q2','cnot'];
-            for (let c=grid.length-1;c>=0;c--) {
-                if (keys.some(k=>grid[c][k])) { grid[c]=currentMode===2?{q0:null,q1:null,cnot:null}:{q0:null,q1:null,q2:null,cnot:null}; break; }
+            const keys = currentMode === 2 ? ['q0', 'q1', 'cnot'] : ['q0', 'q1', 'q2', 'cnot'];
+            for (let c = grid.length - 1; c >= 0; c--) {
+                if (keys.some(k => grid[c][k])) { grid[c] = currentMode === 2 ? { q0: null, q1: null, cnot: null } : { q0: null, q1: null, q2: null, cnot: null }; break; }
             }
             renderGrid(); recompute(true);
         }
         function resetCircuit() {
-            isTeleportMode=false;
-            armedGate=null;
+            isTeleportMode = false;
+            armedGate = null;
             document.querySelectorAll('.gate-tile').forEach(el => el.classList.remove('armed'));
-            document.getElementById('measModeRow').style.display='none';
+            document.getElementById('measModeRow').style.display = 'none';
             document.getElementById('measBanner').classList.remove('visible');
             resetGateInfo();
             resetGrid(); renderGrid(); recompute(true);
@@ -679,98 +1941,98 @@ js.document.dispatchEvent(js.Event.new("pyready"))
 
         function recompute(jumpToEnd) {
             if (!engineReady) return;
-            const theta=getTheta(), phi=getPhi();
-            const raw = currentMode===2 ? window.computeCircuit2Q(grid,theta,phi) : window.computeCircuit3Q(grid,theta,phi);
-            steps=JSON.parse(raw); _applySteps(jumpToEnd);
+            const theta = getTheta(), phi = getPhi();
+            const raw = currentMode === 2 ? window.computeCircuit2Q(grid, theta, phi) : window.computeCircuit3Q(grid, theta, phi);
+            steps = JSON.parse(raw); _applySteps(jumpToEnd);
         }
         window.recompute = recompute;
 
         function _applySteps(jumpToEnd) {
-            const tl=document.getElementById('timeline'), max=steps.length-1;
-            tl.max=max;
-            const v=jumpToEnd?max:Math.min(parseInt(tl.value,10)||0,max);
-            tl.value=v; applyStep(v,true);
+            const tl = document.getElementById('timeline'), max = steps.length - 1;
+            tl.max = max;
+            const v = jumpToEnd ? max : Math.min(parseInt(tl.value, 10) || 0, max);
+            tl.value = v; applyStep(v, true);
         }
 
         window._pendingBloch = null;
         function applyStep(idx, snap) {
             if (!steps[idx]) return;
-            const s=steps[idx];
-            document.getElementById('stepLabel').textContent=`Step ${idx} — ${s.label||''}`;
+            const s = steps[idx];
+            document.getElementById('stepLabel').textContent = `Step ${idx} — ${s.label || ''}`;
 
-            const banner=document.getElementById('measBanner');
+            const banner = document.getElementById('measBanner');
             if (s.measurement) {
-                const m=s.measurement;
+                const m = s.measurement;
                 banner.classList.add('visible');
                 const isRandom = m.mode === 'random' || !m.mode;
                 const modeLabel = isRandom ? '🎲 確率的シミュレーション試行' : '⚙️ 条件付き射影';
-                document.getElementById('mbTitle').textContent=`📏 ベル測定結果 (${modeLabel} / 発生確率: ${(m.prob*100).toFixed(1)}%)`;
-                document.getElementById('mbBits').innerHTML=
-                    `<span>m0(Q0)=</span><span class="mb-bit ${m.m0===0?'zero':'one'}">${m.m0}</span>
-                     <span>m1(Q1)=</span><span class="mb-bit ${m.m1===0?'zero':'one'}">${m.m1}</span>`;
-                const corrections=[];
-                if (m.m1===1) corrections.push('X on Q2');
-                if (m.m0===1) corrections.push('Z on Q2');
+                document.getElementById('mbTitle').textContent = `📏 ベル測定結果 (${modeLabel} / 発生確率: ${(m.prob * 100).toFixed(1)}%)`;
+                document.getElementById('mbBits').innerHTML =
+                    `<span>m0(Q0)=</span><span class="mb-bit ${m.m0 === 0 ? 'zero' : 'one'}">${m.m0}</span>
+                     <span>m1(Q1)=</span><span class="mb-bit ${m.m1 === 0 ? 'zero' : 'one'}">${m.m1}</span>`;
+                const corrections = [];
+                if (m.m1 === 1) corrections.push('X on Q2');
+                if (m.m0 === 1) corrections.push('Z on Q2');
                 const modeDesc = isRandom
                     ? '【ランダム観測】測定確率分布に基づき、1回の実験結果をサンプリングして状態を崩壊（射影測定）させました。'
                     : '【条件指定観測】特定の測定結果に条件付けされた部分空間へ状態を射影し、Bobの受信状態を検証しています。';
-                document.getElementById('mbCorrection').innerHTML=
-                    (corrections.length ? '📡 Bobへの補正: '+corrections.join(', ') : '📡 Bobへの補正: なし（恒等ゲート）') +
+                document.getElementById('mbCorrection').innerHTML =
+                    (corrections.length ? '📡 Bobへの補正: ' + corrections.join(', ') : '📡 Bobへの補正: なし（恒等ゲート）') +
                     `<br><span style="font-size:11.5px;color:var(--text-1);margin-top:4px;display:block">${modeDesc}</span>`;
             } else if (!isTeleportMode || idx < 1) {
                 banner.classList.remove('visible');
             }
 
-            if (typeof window.setTarget==='function') {
-                window.setTarget(0,s.q0,snap); window.setTarget(1,s.q1,snap);
-                if (currentMode===3&&s.q2) window.setTarget(2,s.q2,snap);
+            if (typeof window.setTarget === 'function') {
+                window.setTarget(0, s.q0, snap); window.setTarget(1, s.q1, snap);
+                if (currentMode === 3 && s.q2) window.setTarget(2, s.q2, snap);
             } else {
-                window._pendingBloch={q0:s.q0,q1:s.q1,q2:s.q2||null,snap};
+                window._pendingBloch = { q0: s.q0, q1: s.q1, q2: s.q2 || null, snap };
             }
             updateChart(s.probabilities);
         }
 
-        function onSlider() { const v=parseInt(document.getElementById('timeline').value,10); applyStep(v,false); }
+        function onSlider() { const v = parseInt(document.getElementById('timeline').value, 10); applyStep(v, false); }
         function togglePlay() {
-            const btn=document.getElementById('playBtn');
-            if (playTimer){clearInterval(playTimer);playTimer=null;btn.textContent='▶';return;}
-            btn.textContent='⏸';
-            const tl=document.getElementById('timeline');
-            if (parseInt(tl.value,10)>=steps.length-1){tl.value=0;onSlider();}
-            playTimer=setInterval(()=>{
-                let v=parseInt(tl.value,10);
-                if(v>=steps.length-1){clearInterval(playTimer);playTimer=null;btn.textContent='▶';return;}
-                tl.value=v+1;onSlider();
-            },900);
+            const btn = document.getElementById('playBtn');
+            if (playTimer) { clearInterval(playTimer); playTimer = null; btn.textContent = '▶'; return; }
+            btn.textContent = '⏸';
+            const tl = document.getElementById('timeline');
+            if (parseInt(tl.value, 10) >= steps.length - 1) { tl.value = 0; onSlider(); }
+            playTimer = setInterval(() => {
+                let v = parseInt(tl.value, 10);
+                if (v >= steps.length - 1) { clearInterval(playTimer); playTimer = null; btn.textContent = '▶'; return; }
+                tl.value = v + 1; onSlider();
+            }, 900);
         }
 
         const PRESETS = {
-            bell2:[{q0:{type:'H'},q1:null,cnot:null},{q0:null,q1:null,cnot:{control:0,target:1}},...Array(4).fill(null).map(()=>({q0:null,q1:null,cnot:null}))],
-            bell3:[{q0:{type:'H'},q1:null,q2:null,cnot:null},{q0:null,q1:null,q2:null,cnot:{control:0,target:1}},...Array(5).fill(null).map(()=>({q0:null,q1:null,q2:null,cnot:null}))],
-            ghz:[{q0:{type:'H'},q1:null,q2:null,cnot:null},{q0:null,q1:null,q2:null,cnot:{control:0,target:1}},{q0:null,q1:null,q2:null,cnot:{control:1,target:2}},...Array(4).fill(null).map(()=>({q0:null,q1:null,q2:null,cnot:null}))],
-            teleport:[
-                {q0:null, q1:{type:'H'}, q2:null, cnot:null},                      // 1. ベル対生成 H on Q1
-                {q0:null, q1:null, q2:null, cnot:{control:1,target:2}},           // 2. ベル対生成 CNOT Q1->Q2
-                {q0:null, q1:null, q2:null, cnot:{control:0,target:1}},           // 3. ベル測定 CNOT Q0->Q1
-                {q0:{type:'H'}, q1:null, q2:null, cnot:null},                     // 4. ベル測定 H on Q0
-                {q0:{type:'M'}, q1:{type:'M'}, q2:null, cnot:null},               // 5. ベル測定 (m0, m1)
-                {q0:null, q1:null, q2:{type:'X'}, cnot:null},                      // 6. Bob補正 (X if m1=1)
-                {q0:null, q1:null, q2:{type:'Z'}, cnot:null}                       // 7. Bob補正 (Z if m0=1)
+            bell2: [{ q0: { type: 'H' }, q1: null, cnot: null }, { q0: null, q1: null, cnot: { control: 0, target: 1 } }, ...Array(4).fill(null).map(() => ({ q0: null, q1: null, cnot: null }))],
+            bell3: [{ q0: { type: 'H' }, q1: null, q2: null, cnot: null }, { q0: null, q1: null, q2: null, cnot: { control: 0, target: 1 } }, ...Array(5).fill(null).map(() => ({ q0: null, q1: null, q2: null, cnot: null }))],
+            ghz: [{ q0: { type: 'H' }, q1: null, q2: null, cnot: null }, { q0: null, q1: null, q2: null, cnot: { control: 0, target: 1 } }, { q0: null, q1: null, q2: null, cnot: { control: 1, target: 2 } }, ...Array(4).fill(null).map(() => ({ q0: null, q1: null, q2: null, cnot: null }))],
+            teleport: [
+                { q0: null, q1: { type: 'H' }, q2: null, cnot: null },                      // 1. ベル対生成 H on Q1
+                { q0: null, q1: null, q2: null, cnot: { control: 1, target: 2 } },           // 2. ベル対生成 CNOT Q1->Q2
+                { q0: null, q1: null, q2: null, cnot: { control: 0, target: 1 } },           // 3. ベル測定 CNOT Q0->Q1
+                { q0: { type: 'H' }, q1: null, q2: null, cnot: null },                     // 4. ベル測定 H on Q0
+                { q0: { type: 'M' }, q1: { type: 'M' }, q2: null, cnot: null },               // 5. ベル測定 (m0, m1)
+                { q0: null, q1: null, q2: { type: 'X' }, cnot: null },                      // 6. Bob補正 (X if m1=1)
+                { q0: null, q1: null, q2: { type: 'Z' }, cnot: null }                       // 7. Bob補正 (Z if m0=1)
             ]
         };
         function loadPreset(name) {
-            isTeleportMode=false; document.getElementById('measModeRow').style.display='none'; document.getElementById('measBanner').classList.remove('visible');
-            if (name==='bell') {
-                grid=JSON.parse(JSON.stringify(currentMode===2?PRESETS.bell2:PRESETS.bell3));
+            isTeleportMode = false; document.getElementById('measModeRow').style.display = 'none'; document.getElementById('measBanner').classList.remove('visible');
+            if (name === 'bell') {
+                grid = JSON.parse(JSON.stringify(currentMode === 2 ? PRESETS.bell2 : PRESETS.bell3));
                 document.getElementById('infoPanel').style.setProperty('--info-color', 'var(--violet)');
                 document.getElementById('infoIcon').textContent = '⚛️';
                 document.getElementById('infoIcon').style.color = 'var(--violet)';
                 document.getElementById('infoName').innerHTML = '<span style="color:var(--violet)">ベル状態 (Bell State)</span>';
                 document.getElementById('infoDesc').textContent = 'HゲートとCNOTゲートにより、2つの量子ビットが最大にもつれた状態 (|00⟩ + |11⟩)/√2 を生成します。';
                 document.getElementById('infoMatrix').style.display = 'none';
-            } else if (name==='ghz') {
-                if(currentMode!==3)setMode(3);
-                grid=JSON.parse(JSON.stringify(PRESETS.ghz));
+            } else if (name === 'ghz') {
+                if (currentMode !== 3) setMode(3);
+                grid = JSON.parse(JSON.stringify(PRESETS.ghz));
                 document.getElementById('infoPanel').style.setProperty('--info-color', 'var(--rose)');
                 document.getElementById('infoIcon').textContent = '🌀';
                 document.getElementById('infoIcon').style.color = 'var(--rose)';
@@ -781,11 +2043,11 @@ js.document.dispatchEvent(js.Event.new("pyready"))
             renderGrid(); recompute(true);
         }
         function loadTeleportPreset() {
-            if (currentMode!==3) setMode(3);
-            isTeleportMode=true;
+            if (currentMode !== 3) setMode(3);
+            isTeleportMode = true;
             grid = JSON.parse(JSON.stringify(PRESETS.teleport));
             renderGrid();
-            document.getElementById('measModeRow').style.display='flex';
+            document.getElementById('measModeRow').style.display = 'flex';
             document.getElementById('infoPanel').style.setProperty('--info-color', 'var(--cyan)');
             document.getElementById('infoIcon').textContent = '🚀';
             document.getElementById('infoIcon').style.color = 'var(--cyan)';
@@ -796,52 +2058,52 @@ js.document.dispatchEvent(js.Event.new("pyready"))
         }
         function rerunTeleport() {
             if (!engineReady) return;
-            const theta=getTheta(),phi=getPhi(),mode=document.getElementById('measMode').value;
-            const raw=window.teleportSimulate(theta,phi,mode);
-            steps=JSON.parse(raw); _applySteps(true);
+            const theta = getTheta(), phi = getPhi(), mode = document.getElementById('measMode').value;
+            const raw = window.teleportSimulate(theta, phi, mode);
+            steps = JSON.parse(raw); _applySteps(true);
         }
-        window.rerunTeleport=rerunTeleport;
+        window.rerunTeleport = rerunTeleport;
 
         function renderGrid() {
-            const wrap=document.getElementById('circuitGrid'); wrap.innerHTML='';
-            const cols=grid.length, nRows=currentMode===2?2:3;
-            wrap.style.gridTemplateColumns=`68px repeat(${cols},48px) 38px`;
-            wrap.style.gridTemplateRows=Array(nRows).fill('48px').join(' ')+' 16px';
-            const names=currentMode===2?['Q0','Q1']:['Q0','Q1','Q2'];
-            ['q0','q1','q2'].slice(0,nRows).forEach((cls,i)=>{
-                const tag=document.createElement('div'); tag.className=`qtag ${cls}`; tag.style.gridRow=String(i+1);
-                tag.innerHTML=`<span class="swatch"></span>${names[i]}`; wrap.appendChild(tag);
-                const rail=document.createElement('div'); rail.className='rail-line'; rail.style.gridRow=String(i+1); rail.style.gridColumn=`2/${cols+2}`; wrap.appendChild(rail);
+            const wrap = document.getElementById('circuitGrid'); wrap.innerHTML = '';
+            const cols = grid.length, nRows = currentMode === 2 ? 2 : 3;
+            wrap.style.gridTemplateColumns = `68px repeat(${cols},48px) 38px`;
+            wrap.style.gridTemplateRows = Array(nRows).fill('48px').join(' ') + ' 16px';
+            const names = currentMode === 2 ? ['Q0', 'Q1'] : ['Q0', 'Q1', 'Q2'];
+            ['q0', 'q1', 'q2'].slice(0, nRows).forEach((cls, i) => {
+                const tag = document.createElement('div'); tag.className = `qtag ${cls}`; tag.style.gridRow = String(i + 1);
+                tag.innerHTML = `<span class="swatch"></span>${names[i]}`; wrap.appendChild(tag);
+                const rail = document.createElement('div'); rail.className = 'rail-line'; rail.style.gridRow = String(i + 1); rail.style.gridColumn = `2/${cols + 2}`; wrap.appendChild(rail);
             });
-            for(let c=0;c<cols;c++){
-                const g=grid[c];
-                if(g.cnot){const w=document.createElement('div');w.className='cnot-wire';w.style.gridColumn=String(c+2);const rMin=Math.min(g.cnot.control,g.cnot.target)+1,rMax=Math.max(g.cnot.control,g.cnot.target)+1;w.style.gridRow=`${rMin}/${rMax+1}`;wrap.appendChild(w);}
-                for(let r=0;r<nRows;r++) wrap.appendChild(makeCell(c,r));
-                const idx=document.createElement('div');idx.className='col-index';idx.style.gridColumn=String(c+2);idx.style.gridRow=String(nRows+1);idx.textContent=c+1;wrap.appendChild(idx);
+            for (let c = 0; c < cols; c++) {
+                const g = grid[c];
+                if (g.cnot) { const w = document.createElement('div'); w.className = 'cnot-wire'; w.style.gridColumn = String(c + 2); const rMin = Math.min(g.cnot.control, g.cnot.target) + 1, rMax = Math.max(g.cnot.control, g.cnot.target) + 1; w.style.gridRow = `${rMin}/${rMax + 1}`; wrap.appendChild(w); }
+                for (let r = 0; r < nRows; r++) wrap.appendChild(makeCell(c, r));
+                const idx = document.createElement('div'); idx.className = 'col-index'; idx.style.gridColumn = String(c + 2); idx.style.gridRow = String(nRows + 1); idx.textContent = c + 1; wrap.appendChild(idx);
             }
-            const add=document.createElement('button');add.className='add-col-btn';add.textContent='+';add.style.gridColumn=String(cols+2);add.style.gridRow=`1/${nRows+1}`;add.disabled=cols>=MAX_COLS;add.addEventListener('click',addColumn);wrap.appendChild(add);
+            const add = document.createElement('button'); add.className = 'add-col-btn'; add.textContent = '+'; add.style.gridColumn = String(cols + 2); add.style.gridRow = `1/${nRows + 1}`; add.disabled = cols >= MAX_COLS; add.addEventListener('click', addColumn); wrap.appendChild(add);
         }
 
         function makeCell(col, row) {
-            const cell=document.createElement('div');cell.className='cell';cell.style.gridColumn=String(col+2);cell.style.gridRow=String(row+1);
-            cell.addEventListener('dragover',ev=>ev.preventDefault());
-            cell.addEventListener('drop',ev=>{ev.preventDefault();const t=ev.dataTransfer.getData('text/plain');if(t)placeGate(col,row,t);});
-            cell.addEventListener('click',()=>onCellClick(col,row));
-            const g=grid[col];
-            if(g.cnot){
+            const cell = document.createElement('div'); cell.className = 'cell'; cell.style.gridColumn = String(col + 2); cell.style.gridRow = String(row + 1);
+            cell.addEventListener('dragover', ev => ev.preventDefault());
+            cell.addEventListener('drop', ev => { ev.preventDefault(); const t = ev.dataTransfer.getData('text/plain'); if (t) placeGate(col, row, t); });
+            cell.addEventListener('click', () => onCellClick(col, row));
+            const g = grid[col];
+            if (g.cnot) {
                 cell.classList.add('filled');
-                if(g.cnot.control===row){cell.classList.add('gate-cnot-ctrl');cell.innerHTML='<span class="dot"></span><span class="cnot-flip-icon">⇅</span>';}
-                else if(g.cnot.target===row){cell.classList.add('gate-cnot-tgt');cell.innerHTML='<span>⊕</span><span class="cnot-flip-icon">⇅</span>';}
-                cell.addEventListener('mouseenter',()=>showGateInfo('CNOT'));
-                cell.addEventListener('mouseleave',()=>onTileMouseLeave());
+                if (g.cnot.control === row) { cell.classList.add('gate-cnot-ctrl'); cell.innerHTML = '<span class="dot"></span><span class="cnot-flip-icon">⇅</span>'; }
+                else if (g.cnot.target === row) { cell.classList.add('gate-cnot-tgt'); cell.innerHTML = '<span>⊕</span><span class="cnot-flip-icon">⇅</span>'; }
+                cell.addEventListener('mouseenter', () => showGateInfo('CNOT'));
+                cell.addEventListener('mouseleave', () => onTileMouseLeave());
             } else {
-                const single=g[['q0','q1','q2'][row]];
-                if(single){
-                    const gc={H:'gate-h',X:'gate-x',Z:'gate-z',M:'gate-x'}[single.type]||'gate-h';
-                    cell.classList.add('filled',gc);
-                    cell.textContent=single.type==='M'?'📏M':single.type;
-                    cell.addEventListener('mouseenter',()=>showGateInfo(single.type));
-                    cell.addEventListener('mouseleave',()=>onTileMouseLeave());
+                const single = g[['q0', 'q1', 'q2'][row]];
+                if (single) {
+                    const gc = { H: 'gate-h', X: 'gate-x', Z: 'gate-z', M: 'gate-x' }[single.type] || 'gate-h';
+                    cell.classList.add('filled', gc);
+                    cell.textContent = single.type === 'M' ? '📏M' : single.type;
+                    cell.addEventListener('mouseenter', () => showGateInfo(single.type));
+                    cell.addEventListener('mouseleave', () => onTileMouseLeave());
                 }
             }
             return cell;
@@ -862,90 +2124,95 @@ js.document.dispatchEvent(js.Event.new("pyready"))
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
         function buildScene(canvas, arrowColor) {
-            const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(42,1,0.1,100);
-            camera.position.set(2.1,1.6,2.4);
-            const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-            function resize(){const w=canvas.clientWidth||230,h=canvas.clientHeight||230;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-            const ctrl=new OrbitControls(camera,renderer.domElement);
-            ctrl.enableDamping=true;ctrl.dampingFactor=0.08;ctrl.autoRotate=true;ctrl.autoRotateSpeed=0.6;ctrl.enablePan=false;
-            scene.add(new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshBasicMaterial({color:0x2c3a5c,wireframe:true,transparent:true,opacity:0.35})));
-            scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.985,24,16),new THREE.MeshBasicMaterial({color:0x0f1524,transparent:true,opacity:0.45})));
-            function axisLine(d,c){return new THREE.Line(new THREE.BufferGeometry().setFromPoints([d.clone().multiplyScalar(-1.35),d.clone().multiplyScalar(1.35)]),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:0.5}));}
-            scene.add(axisLine(new THREE.Vector3(1,0,0),0xff6b6b));scene.add(axisLine(new THREE.Vector3(0,1,0),0x63d67e));scene.add(axisLine(new THREE.Vector3(0,0,1),0x5ea6ff));
-            const group=new THREE.Group();
-            const sMat=new THREE.MeshBasicMaterial({color:arrowColor}),hMat=new THREE.MeshBasicMaterial({color:arrowColor});
-            const shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,1,10),sMat);
-            const head=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.14,12),hMat);
-            shaft.position.y=0.5;group.add(shaft);group.add(head);scene.add(group);
-            scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.035,10,10),new THREE.MeshBasicMaterial({color:0x8fa2c9})));
-            scene.add(new THREE.AmbientLight(0xffffff,1));
-            let cur={x:0,y:0,z:1,r:1},tgt={x:0,y:0,z:1,r:1};
-            function applyVec(v){
-                const len=Math.max(v.r,0.0001),d3=new THREE.Vector3(v.x,v.y,v.z);
-                const norm=d3.length()>1e-4?d3.clone().normalize():new THREE.Vector3(0,1,0);
-                group.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),norm);
-                const sl=Math.max(len-0.14,0.001);shaft.scale.set(1,sl,1);shaft.position.y=sl/2;head.position.y=sl+0.07;
-                const mix=1-v.r,col=new THREE.Color(arrowColor).lerp(new THREE.Color(0x53607e),mix*0.75);
-                sMat.color.copy(col);hMat.color.copy(col);head.visible=len>0.05;
+            const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+            camera.position.set(2.1, 1.6, 2.4);
+            const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            function resize() { const w = canvas.clientWidth || 230, h = canvas.clientHeight || 230; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+            const ctrl = new OrbitControls(camera, renderer.domElement);
+            ctrl.enableDamping = true; ctrl.dampingFactor = 0.08; ctrl.autoRotate = true; ctrl.autoRotateSpeed = 0.6; ctrl.enablePan = false;
+            scene.add(new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: 0x2c3a5c, wireframe: true, transparent: true, opacity: 0.35 })));
+            scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.985, 24, 16), new THREE.MeshBasicMaterial({ color: 0x0f1524, transparent: true, opacity: 0.45 })));
+            function axisLine(d, c) { return new THREE.Line(new THREE.BufferGeometry().setFromPoints([d.clone().multiplyScalar(-1.35), d.clone().multiplyScalar(1.35)]), new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: 0.5 })); }
+            scene.add(axisLine(new THREE.Vector3(1, 0, 0), 0xff6b6b)); scene.add(axisLine(new THREE.Vector3(0, 1, 0), 0x63d67e)); scene.add(axisLine(new THREE.Vector3(0, 0, 1), 0x5ea6ff));
+            const group = new THREE.Group();
+            const sMat = new THREE.MeshBasicMaterial({ color: arrowColor }), hMat = new THREE.MeshBasicMaterial({ color: arrowColor });
+            const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 10), sMat);
+            const head = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.14, 12), hMat);
+            shaft.position.y = 0.5; group.add(shaft); group.add(head); scene.add(group);
+            scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 10), new THREE.MeshBasicMaterial({ color: 0x8fa2c9 })));
+            scene.add(new THREE.AmbientLight(0xffffff, 1));
+            let cur = { x: 0, y: 0, z: 1, r: 1 }, tgt = { x: 0, y: 0, z: 1, r: 1 };
+            function applyVec(v) {
+                const len = Math.max(v.r, 0.0001), d3 = new THREE.Vector3(v.x, v.y, v.z);
+                const norm = d3.length() > 1e-4 ? d3.clone().normalize() : new THREE.Vector3(0, 1, 0);
+                group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), norm);
+                const sl = Math.max(len - 0.14, 0.001); shaft.scale.set(1, sl, 1); shaft.position.y = sl / 2; head.position.y = sl + 0.07;
+                const mix = 1 - v.r, col = new THREE.Color(arrowColor).lerp(new THREE.Color(0x53607e), mix * 0.75);
+                sMat.color.copy(col); hMat.color.copy(col); head.visible = len > 0.05;
             }
             applyVec(cur);
-            function animate(){requestAnimationFrame(animate);cur.x+=(tgt.x-cur.x)*.12;cur.y+=(tgt.y-cur.y)*.12;cur.z+=(tgt.z-cur.z)*.12;cur.r+=(tgt.r-cur.r)*.12;applyVec(cur);ctrl.update();resize();renderer.render(scene,camera);}
+            function animate() { requestAnimationFrame(animate); cur.x += (tgt.x - cur.x) * .12; cur.y += (tgt.y - cur.y) * .12; cur.z += (tgt.z - cur.z) * .12; cur.r += (tgt.r - cur.r) * .12; applyVec(cur); ctrl.update(); resize(); renderer.render(scene, camera); }
             animate();
-            return {setTarget(v,s){tgt=v;if(s)cur={...v};},setAutoRotate(e){ctrl.autoRotate=e;}};
+            return { setTarget(v, s) { tgt = v; if (s) cur = { ...v }; }, setAutoRotate(e) { ctrl.autoRotate = e; } };
         }
 
-        const scenes=[
-            buildScene(document.getElementById('canvas0'),0x5ee7ff),
-            buildScene(document.getElementById('canvas1'),0xff8bd0),
-            buildScene(document.getElementById('canvas2'),0x53e09c),
+        const scenes = [
+            buildScene(document.getElementById('canvas0'), 0x5ee7ff),
+            buildScene(document.getElementById('canvas1'), 0xff8bd0),
+            buildScene(document.getElementById('canvas2'), 0x53e09c),
         ];
 
-        let arOn=true;
-        window.toggleAutoRotate=function(){arOn=!arOn;scenes.forEach(s=>s.setAutoRotate(arOn));const b=document.getElementById('autoRotateBtn');if(b)b.innerHTML=arOn?'🔄 自動回転: ON':'⏸️ 自動回転: OFF';};
+        let arOn = true;
+        window.toggleAutoRotate = function () { arOn = !arOn; scenes.forEach(s => s.setAutoRotate(arOn)); const b = document.getElementById('autoRotateBtn'); if (b) b.innerHTML = arOn ? '🔄 自動回転: ON' : '⏸️ 自動回転: OFF'; };
 
-        window.setTarget=function(qi,vec,snap){
-            if(!vec)return;
-            if(scenes[qi])scenes[qi].setTarget(vec,snap);
-            const g=id=>document.getElementById(id);
-            if(g(`x${qi}`))g(`x${qi}`).textContent=vec.x.toFixed(3);
-            if(g(`y${qi}`))g(`y${qi}`).textContent=vec.y.toFixed(3);
-            if(g(`z${qi}`))g(`z${qi}`).textContent=vec.z.toFixed(3);
-            if(g(`rval${qi}`))g(`rval${qi}`).textContent='r = '+vec.r.toFixed(3);
-            const pb=g(`pbar${qi}`);if(pb)pb.style.width=(vec.r*100).toFixed(1)+'%';
-            const badge=g(`badge${qi}`);
-            if(badge){
-                if(vec.r>=0.99){badge.textContent='純粋状態（非エンタングル）';badge.className='state-badge pure';}
-                else if(vec.r<0.05){badge.textContent='最大混合状態（最大エンタングル）';badge.className='state-badge measured';}
-                else{badge.textContent='混合状態（部分エンタングル）';badge.className='state-badge entangled';}
+        window.setTarget = function (qi, vec, snap) {
+            if (!vec) return;
+            if (scenes[qi]) scenes[qi].setTarget(vec, snap);
+            const g = id => document.getElementById(id);
+            if (g(`x${qi}`)) g(`x${qi}`).textContent = vec.x.toFixed(3);
+            if (g(`y${qi}`)) g(`y${qi}`).textContent = vec.y.toFixed(3);
+            if (g(`z${qi}`)) g(`z${qi}`).textContent = vec.z.toFixed(3);
+            if (g(`rval${qi}`)) g(`rval${qi}`).textContent = 'r = ' + vec.r.toFixed(3);
+            const pb = g(`pbar${qi}`); if (pb) pb.style.width = (vec.r * 100).toFixed(1) + '%';
+            const badge = g(`badge${qi}`);
+            if (badge) {
+                if (vec.r >= 0.99) { badge.textContent = '純粋状態（非エンタングル）'; badge.className = 'state-badge pure'; }
+                else if (vec.r < 0.05) { badge.textContent = '最大混合状態（最大エンタングル）'; badge.className = 'state-badge measured'; }
+                else { badge.textContent = '混合状態（部分エンタングル）'; badge.className = 'state-badge entangled'; }
             }
         };
 
-        const p=window._pendingBloch;
-        if(p){window.setTarget(0,p.q0,p.snap);window.setTarget(1,p.q1,p.snap);if(p.q2)window.setTarget(2,p.q2,p.snap);window._pendingBloch=null;}
-        else if(typeof window.recompute==='function') window.recompute(false);
+        const p = window._pendingBloch;
+        if (p) { window.setTarget(0, p.q0, p.snap); window.setTarget(1, p.q1, p.snap); if (p.q2) window.setTarget(2, p.q2, p.snap); window._pendingBloch = null; }
+        else if (typeof window.recompute === 'function') window.recompute(false);
     </script>
 
     <script>
-        let probChart=null;
-        function initChart(){
-            const ctx=document.getElementById('probChart').getContext('2d');
-            probChart=new Chart(ctx,{type:'bar',data:{labels:['|00⟩','|01⟩','|10⟩','|11⟩'],datasets:[{data:[1,0,0,0],backgroundColor:['#5ee7ff','#9b7dff','#ffb454','#ff8bd0'],borderRadius:6,maxBarThickness:60}]},
-            options:{responsive:true,maintainAspectRatio:false,animation:{duration:400,easing:'easeOutQuart'},
-            scales:{y:{min:0,max:1,ticks:{color:'#a7b3cc',font:{family:'IBM Plex Mono',size:11}},grid:{color:'#1e2740'}},x:{ticks:{color:'#eef2fb',font:{family:'IBM Plex Mono',size:12}},grid:{display:false}}},
-            plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>(c.parsed.y*100).toFixed(1)+'%'}}}}});
+        let probChart = null;
+        function initChart() {
+            const ctx = document.getElementById('probChart').getContext('2d');
+            probChart = new Chart(ctx, {
+                type: 'bar', data: { labels: ['|00⟩', '|01⟩', '|10⟩', '|11⟩'], datasets: [{ data: [1, 0, 0, 0], backgroundColor: ['#5ee7ff', '#9b7dff', '#ffb454', '#ff8bd0'], borderRadius: 6, maxBarThickness: 60 }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false, animation: { duration: 400, easing: 'easeOutQuart' },
+                    scales: { y: { min: 0, max: 1, ticks: { color: '#a7b3cc', font: { family: 'IBM Plex Mono', size: 11 } }, grid: { color: '#1e2740' } }, x: { ticks: { color: '#eef2fb', font: { family: 'IBM Plex Mono', size: 12 } }, grid: { display: false } } },
+                    plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => (c.parsed.y * 100).toFixed(1) + '%' } } }
+                }
+            });
         }
-        function updateChart(probs){
-            if(!probChart)return;
-            if(probs['000']!==undefined){
-                probChart.data.datasets[0].data=[probs['000'],probs['001'],probs['010'],probs['011'],probs['100'],probs['101'],probs['110'],probs['111']];
+        function updateChart(probs) {
+            if (!probChart) return;
+            if (probs['000'] !== undefined) {
+                probChart.data.datasets[0].data = [probs['000'], probs['001'], probs['010'], probs['011'], probs['100'], probs['101'], probs['110'], probs['111']];
             } else {
-                probChart.data.datasets[0].data=[probs['00'],probs['01'],probs['10'],probs['11']];
+                probChart.data.datasets[0].data = [probs['00'], probs['01'], probs['10'], probs['11']];
             }
             probChart.update();
         }
-        document.addEventListener('DOMContentLoaded',initChart);
+        document.addEventListener('DOMContentLoaded', initChart);
     </script>
 
 </body>
+
 </html>
